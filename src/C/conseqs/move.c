@@ -57,6 +57,7 @@ void REW_redoUnitMove(struct REW_RewindEntry* entry) {
 void REW_conseqUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
   struct REW_RewindEntry* entry;
   struct REW_UnitMove* unitMove;
+  const u8 diffType[1] = {REW_CONSEQ_UNITMOVE};
   
   // If coordinates before and after are the exact same,
   // nothing to track, return.
@@ -67,7 +68,7 @@ void REW_conseqUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
   // then we're a duplicate of that unitMove,
   // nothing to track, return.
   if (!(REW_isSequenceEmpty(REW_curSequence))) {
-    if (REW_findEntry(REW_curSequence, REW_curSequence->entry, REW_CONSEQ_UNITMOVE) != NULL)
+    if (REW_findEntry(REW_curSequence, REW_curSequence->entry, &diffType[0], 1) != NULL)
       return;
   }
   
@@ -91,6 +92,11 @@ void REW_conseqUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
 // Deletes a REW_UnitMove rewindEntry if unit movement has been canceled.
 void REW_cancelUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
   struct REW_RewindEntry* unitMoveEntry, *entryIt;
+  const u8 diffTypes[3] = {
+    REW_CONSEQ_UNITMOVE,
+    REW_CONSEQ_INVENTORYREORDER,
+    REW_CONSEQ_ITEMREMOVED_UNIT
+  };
   
   // If unit didn't move, rewindSequence may be empty.
   if (REW_isSequenceEmpty(REW_curSequence))
@@ -102,15 +108,16 @@ void REW_cancelUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
     return;
   
   // Find the prior unitMove rewindEntry.
-  unitMoveEntry = REW_findEntry(REW_curSequence, REW_curSequence->entry, REW_CONSEQ_UNITMOVE);
+  unitMoveEntry = REW_findEntry(REW_curSequence, REW_curSequence->entry, &diffTypes[0], 1);
   if (unitMoveEntry == NULL) {
     // FIXME, add debug printing, we're not supposed to get here!
     return;
   }
   
-  // Find all REW_CONSEQ_INVENTORYREORDER entries following the unitMove entry.
-  // This covers the equip-action which can be taken without committing to a move.
-  entryIt = REW_findEntry(REW_curSequence, unitMoveEntry, REW_CONSEQ_INVENTORYREORDER);
+  // Find all REW_CONSEQ_INVENTORYREORDER and REW_CONSEQ_ITEMREMOVED_UNIT entries
+  // following the unitMove entry. This covers the equip-actions and discard-actions
+  // which can be taken without committing to a move.
+  entryIt = REW_findEntry(REW_curSequence, unitMoveEntry, &diffTypes[1], 2);
   while (entryIt != NULL) {
     
     // Update x and y coordinates.
@@ -119,21 +126,7 @@ void REW_cancelUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
     
     // Iterate.
     entryIt = REW_nextEntry(REW_curSequence, entryIt);
-    entryIt = REW_findEntry(REW_curSequence, entryIt, REW_CONSEQ_INVENTORYREORDER);
-  }
-  
-  // Find all REW_CONSEQ_ITEMREMOVED_UNIT entries following the unitMove entry.
-  // This covers the discard-action which can be taken without committing to a move.
-  entryIt = REW_findEntry(REW_curSequence, unitMoveEntry, REW_CONSEQ_ITEMREMOVED_UNIT);
-  while (entryIt != NULL) {
-    
-    // Update x and y coordinates.
-    entryIt->data[0] = xBefore;
-    entryIt->data[1] = yBefore;
-    
-    // Iterate.
-    entryIt = REW_nextEntry(REW_curSequence, entryIt);
-    entryIt = REW_findEntry(REW_curSequence, entryIt, REW_CONSEQ_ITEMREMOVED_UNIT);
+    entryIt = REW_findEntry(REW_curSequence, entryIt, &diffTypes[1], 2);
   }
   
   // Delete rewindEntry.

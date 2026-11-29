@@ -18,11 +18,11 @@ __TEXTPROCESSD4D:
 setText($D4D, __TEXTPROCESSD4D)
 
 __TEXTPROCESSD4E:
-#incbin ".TextEntries/entriesREW_combat.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtCombat.fetxt.dmp"
 setText($D4E, __TEXTPROCESSD4E)
 
 __TEXTPROCESSD4F:
-#incbin ".TextEntries/entriesREW_obstacleDestroyed.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtObstacleDestroyed.fetxt.dmp"
 setText($D4F, __TEXTPROCESSD4F)
 
 __TEXTPROCESSD50:
@@ -30,20 +30,24 @@ __TEXTPROCESSD50:
 setText($D50, __TEXTPROCESSD50)
 
 __TEXTPROCESSD51:
-#incbin ".TextEntries/entriesREW_phaseIndicator.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtWait.fetxt.dmp"
 setText($D51, __TEXTPROCESSD51)
 
 __TEXTPROCESSD52:
-#incbin ".TextEntries/entriesREW_phaseBlue.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtPhaseIndicator.fetxt.dmp"
 setText($D52, __TEXTPROCESSD52)
 
 __TEXTPROCESSD53:
-#incbin ".TextEntries/entriesREW_phaseRed.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtPhaseBlue.fetxt.dmp"
 setText($D53, __TEXTPROCESSD53)
 
 __TEXTPROCESSD54:
-#incbin ".TextEntries/entriesREW_phaseGreen.fetxt.dmp"
+#incbin ".TextEntries/entriesREW_txtPhaseRed.fetxt.dmp"
 setText($D54, __TEXTPROCESSD54)
+
+__TEXTPROCESSD55:
+#incbin ".TextEntries/entriesREW_txtPhaseGreen.fetxt.dmp"
+setText($D55, __TEXTPROCESSD55)
 
 }
 

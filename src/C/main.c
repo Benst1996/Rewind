@@ -28,6 +28,11 @@ void REW_undo(struct REW_RewindSequence* sequence) {
         REW_undoChestOpened(entry);
         break;
       
+      // Wait action.
+      case UNIT_ACTION_WAIT:
+        REW_undoWait(entry);
+        break;
+      
       // Generic unit changes.
       case REW_CONSEQ_UNITCHANGE:
       
@@ -104,6 +109,11 @@ void REW_redo(struct REW_RewindSequence* sequence) {
       // Chest opening action.
       case UNIT_ACTION_CHEST:
         REW_redoChestOpened(entry);
+        break;
+      
+      // Wait action.
+      case UNIT_ACTION_WAIT:
+        REW_redoWait(entry);
         break;
       
       // Generic unit changes.

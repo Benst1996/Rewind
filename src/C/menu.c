@@ -29,8 +29,8 @@ const struct ProcCmd REW_procScr[] = {
   PROC_YIELD,
   PROC_CALL(ResetText),
   PROC_CALL(REW_initProc),
-  PROC_CALL(REW_initUI),
-  PROC_CALL(REW_refreshUI),
+  PROC_CALL(REW_uiInit),
+  PROC_CALL(REW_uiRefresh),
   
   // Main loop
   PROC_LABEL(1),
@@ -166,14 +166,14 @@ void REW_displayTarget(struct REW_ProcState* proc, struct REW_RewindEntry* rewin
 }
 
 void REW_displayCombatVerb(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, struct Text* sequenceDesc) {
-  u16 textID = TEXTID(REW_combat);
+  u16 textID = TEXTID(REW_txtCombat);
   struct REW_RewindEntry* nextEntry = REW_nextEntry(seq, entry);
   
   if (nextEntry->diffType == REW_ACTION_BREAK) {
     struct Trap* trap = (struct Trap*)nextEntry->data;
     trap = GetTypedTrapAt(trap->xPos, trap->yPos, trap->type);
     if (trap == NULL)
-      textID = TEXTID(REW_obstacleDestroyed);
+      textID = TEXTID(REW_txtObstacleDestroyed);
   } else {
     if (false)        // TODO check if actor was killed.
       ;
@@ -183,8 +183,8 @@ void REW_displayCombatVerb(struct REW_RewindSequence* seq, struct REW_RewindEntr
   Text_DrawString(sequenceDesc, GetStringFromIndex(textID));
 }
 
-// Initialize UI, draw box, turn text, phase text.
-void REW_initUI(struct REW_ProcState* proc) {
+// Initializes UI, draw box, turn text, phase text.
+void REW_uiInit(struct REW_ProcState* proc) {
   struct Text phaseText, turnText;
   
   // Put arrow gfx in OBJ VRAM.
@@ -207,7 +207,7 @@ void REW_initUI(struct REW_ProcState* proc) {
   // Draw "Phase".
   InitText(&phaseText, 4);
   Text_SetCursor(&phaseText, 1);
-  Text_DrawString(&phaseText, GetStringFromIndex(TEXTID(REW_phaseIndicator)));
+  Text_DrawString(&phaseText, GetStringFromIndex(TEXTID(REW_txtPhaseIndicator)));
   PutText(&phaseText, TILEMAP_LOCATED(gBG0TilemapBuffer, 24, 3));
   
   // Init action text.
@@ -224,13 +224,110 @@ void REW_initUI(struct REW_ProcState* proc) {
   BG_EnableSync(1);
 }
 
-// Refresh UI, draw action text, turncount, phase indicator,
-// moving map sprites, arrows.
-void REW_refreshUI(struct REW_ProcState* proc) {
-  int turn, actionNotFound;
-  u16 pal;
+// Draws text relating to action taken by unit.
+void REW_uiDrawActionText(struct REW_ProcState* proc) {
   struct REW_RewindEntry* rewindEntry;
-  struct Text* sequenceDesc, *turnNumberText;
+  bool actionNotRecognised = true;
+  struct Text* sequenceDesc;
+  int x, y;
+  
+  // Clear buffered screen entries.
+  for (y = 0; y < 20; y++) {
+    for (x = 0; x < 24; x++) {
+      gBG0TilemapBuffer[y * 0x20 + x] = 0;
+    }
+  }
+  
+  // Alternate texthandles to minimize text flickering.
+  sequenceDesc = proc->flags & REW_ALTERNATE_TEXT ? &proc->sequenceDescAlt : &proc->sequenceDesc;
+  proc->flags ^= REW_ALTERNATE_TEXT;
+  ClearText(sequenceDesc);
+  Text_SetCursor(sequenceDesc, 2);
+  
+  // Search for action in sequence.
+  rewindEntry = proc->curSequence->entry;
+  while (rewindEntry != NULL) {
+    
+    // Skip over non-actions.
+    if (REW_isRewindEntryAnAction(rewindEntry)) {
+    
+      // Write text relevant to action.
+      switch (rewindEntry->diffType) {
+        
+        case UNIT_ACTION_COMBAT:
+          actionNotRecognised = false;
+          
+          REW_displayActor(proc, rewindEntry, sequenceDesc);
+          REW_displayCombatVerb(proc->curSequence, rewindEntry, sequenceDesc);
+          REW_displayTarget(proc, REW_nextEntry(proc->curSequence, rewindEntry), sequenceDesc);
+          Text_DrawCharacter(sequenceDesc, ".");                                      // Period.
+          PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 5, 2));
+          break;
+          
+        case REW_ACTION_PHASECHANGE:
+          actionNotRecognised = false;
+          
+          switch (gPlaySt.faction) {
+            case FACTION_BLUE:
+              Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtPhaseBlue)));
+              PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
+              break;
+              
+            case FACTION_RED:
+              Text_Skip(sequenceDesc, 1);
+              Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtPhaseRed)));
+              PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
+              break;
+              
+            case FACTION_GREEN:
+            default:
+              Text_Skip(sequenceDesc, 4);
+              Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtPhaseGreen)));
+              PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
+          }
+          break;
+          
+        case UNIT_ACTION_CHEST:
+          actionNotRecognised = false;
+          
+          REW_displayActor(proc, rewindEntry, sequenceDesc);
+          Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtOpenedChest)));
+          PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
+          break;
+        
+        case UNIT_ACTION_WAIT:
+          actionNotRecognised = false;
+          
+          REW_displayActor(proc, rewindEntry, sequenceDesc);
+          Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtWait)));
+          PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
+          break;
+          
+        default:
+          if (actionNotRecognised) {
+            // Action was not recognised by this display function.
+            // FIXME, add debug printing, we're not supposed to get here!
+            ;
+          }
+      }
+      
+      // Found an action so no need to keep looking.
+      break;
+    }
+    
+    // Iterate to next rewindEntry in sequence.
+    rewindEntry = REW_nextEntry(proc->curSequence, rewindEntry);
+  }
+  
+  BG_EnableSync(0);
+}
+
+// Refreshes UI, draw action text, turncount, phase indicator,
+// moving map sprites, arrows.
+void REW_uiRefresh(struct REW_ProcState* proc) {
+  int turn;
+  u16 pal;
+  struct Text* turnNumberText;
   
   // Refresh turn number.
   if (proc->flags & REW_REFRESH_TURN) {
@@ -288,73 +385,8 @@ void REW_refreshUI(struct REW_ProcState* proc) {
   proc->muActor = NULL;
   proc->muTarget = NULL;
   
-  // Draw action text.
-  // TODO, this should become a switch for every action possible.
-  // Maybe put this part in a separate routine as it could get huge.
-  
-  // Clear buffered screen entries.
-  for (int y = 0; y < 20; y++) {
-    for (int x = 0; x < 24; x++) {
-      gBG0TilemapBuffer[y * 0x20 + x] = 0;
-    }
-  }
-  
-  // Alternate texthandles to minimize text flickering.
-  sequenceDesc = proc->flags & REW_ALTERNATE_TEXT ? &proc->sequenceDescAlt : &proc->sequenceDesc;
-  proc->flags ^= REW_ALTERNATE_TEXT;
-  
-  ClearText(sequenceDesc);
-  Text_SetCursor(sequenceDesc, 2);
-  actionNotFound = true;
-  rewindEntry = proc->curSequence->entry;
-  while (actionNotFound) {
-    switch (rewindEntry->diffType) {
-      case UNIT_ACTION_COMBAT:
-        actionNotFound = false;
-        
-        REW_displayActor(proc, rewindEntry, sequenceDesc);
-        REW_displayCombatVerb(proc->curSequence, rewindEntry, sequenceDesc);
-        REW_displayTarget(proc, REW_nextEntry(proc->curSequence, rewindEntry), sequenceDesc);
-        Text_DrawCharacter(sequenceDesc, ".");                                      // Period.
-        PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 5, 2));
-        break;
-        
-      case REW_ACTION_PHASECHANGE:
-        actionNotFound = false;
-        
-        switch (gPlaySt.faction) {
-          case FACTION_BLUE:
-            Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_phaseBlue)));
-            PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
-            break;
-            
-          case FACTION_RED:
-            Text_Skip(sequenceDesc, 1);
-            Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_phaseRed)));
-            PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
-            break;
-            
-          case FACTION_GREEN:
-          default:
-            Text_Skip(sequenceDesc, 4);
-            Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_phaseGreen)));
-            PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
-        }
-        break;
-        
-      case UNIT_ACTION_CHEST:
-        actionNotFound = false;
-        
-        REW_displayActor(proc, rewindEntry, sequenceDesc);
-        Text_DrawString(sequenceDesc, GetStringFromIndex(TEXTID(REW_txtOpenedChest)));
-        PutText(sequenceDesc, TILEMAP_LOCATED(gBG0TilemapBuffer, 6, 2));
-        break;
-        
-      default:
-        rewindEntry = REW_nextEntry(proc->curSequence, rewindEntry);
-    }
-  }
-  BG_EnableSync(0);
+  // Draw text relating to action taken by unit.
+  REW_uiDrawActionText(proc);
 }
 
 // Wait for key-input.
@@ -392,7 +424,7 @@ void REW_handleInput(struct REW_ProcState* proc) {
     proc->flags |= REW_REDO_AVAILABLE;
     
     // Draw previous sequence.
-    REW_refreshUI(proc);
+    REW_uiRefresh(proc);
     
     // Refresh units.
     RefreshEntityBmMaps();
@@ -428,7 +460,7 @@ void REW_handleInput(struct REW_ProcState* proc) {
     proc->flags |= REW_UNDO_AVAILABLE;
     
     // Draw next sequence.
-    REW_refreshUI(proc);
+    REW_uiRefresh(proc);
     
     // Refresh units.
     RefreshEntityBmMaps();
@@ -463,6 +495,12 @@ void REW_handleInput(struct REW_ProcState* proc) {
     
   } else if (gKeyStatusPtr->repeatedKeys & A_BUTTON) {
     // A-press. Confirm rewind and exit menu.
+    
+    // Disallow rewinding to non-playerPhase.
+    if (gPlaySt.faction != FACTION_BLUE) {
+      PlaySoundEffect(SONG_SE_SYS_WINDOW_CANSEL1);
+      return;
+    }
     
     PlaySoundEffect(SONG_SE_SYS_WINDOW_SELECT1);
     

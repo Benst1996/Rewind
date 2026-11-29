@@ -136,6 +136,7 @@ struct REW_UnitDefData {
   /* 02 */ u8 level      : 5;
 } __attribute__((packed));
 
+bool REW_isRewindEntryAnAction(struct REW_RewindEntry* entry);
 void REW_clearRewindSeq(struct REW_RewindSequence* sequence);
 bool REW_isSequenceEmpty(struct REW_RewindSequence* sequence);
 void REW_deleteRewindEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry);
@@ -147,7 +148,7 @@ struct REW_RewindSequence* REW_prevSequence(struct REW_RewindSequence* sequence)
 struct REW_RewindEntry* REW_nextEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry);
 struct REW_RewindEntry* REW_prevEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry);
 struct REW_RewindEntry* REW_lastEntry(struct REW_RewindSequence* seq);
-struct REW_RewindEntry* REW_findEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, u8 diffType);
+struct REW_RewindEntry* REW_findEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, const u8* diffTypes, int numberOfDiffTypes);
 
 int REW_isUndoAvailable(struct REW_RewindSequence* sequence);
 int REW_isRedoAvailable(struct REW_RewindSequence* sequence);

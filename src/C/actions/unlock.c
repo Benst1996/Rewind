@@ -10,9 +10,13 @@ void REW_undoChestOpened(struct REW_RewindEntry* entry) {
   u8 unitID;
   int item;
   
-  // Find actor.
+  // Find unit.
   unitID = gBmMapUnit[chestOpened->y][chestOpened->x];
   unit = GetUnit(unitID);
+  if (!UNIT_IS_VALID(unit)) {
+    // FIXME, add debug printing, we're not supposed to get here!
+    return;
+  }
   
   // Re-enable selecting unit.
   unit->state &= ~US_UNSELECTABLE;
@@ -33,9 +37,13 @@ void REW_redoChestOpened(struct REW_RewindEntry* entry) {
   u8 unitID;
   int item;
   
-  // Find actor.
+  // Find unit.
   unitID = gBmMapUnit[chestOpened->y][chestOpened->x];
   unit = GetUnit(unitID);
+  if (!UNIT_IS_VALID(unit)) {
+    // FIXME, add debug printing, we're not supposed to get here!
+    return;
+  }
   
   // Disable selecting unit.
   unit->state |= US_UNSELECTABLE;

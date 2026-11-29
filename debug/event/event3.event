@@ -1,0 +1,72 @@
+ALIGN 4; REW_DEBUG_event3:
+{
+
+POIN TurnBasedEvents
+POIN CharacterBasedEvents
+POIN LocationBasedEvents
+POIN MiscBasedEvents
+POIN Dunno Dunno Dunno
+POIN Tutorial
+POIN TrapData TrapDataHard
+POIN PlayerUnits PlayerUnitsHard
+POIN 0x0 0x0 0x0 0x0 0x0 0x0
+POIN BeginningScene EndingScene
+
+ALIGN 4; TurnBasedEvents:
+END_MAIN
+
+ALIGN 4; CharacterBasedEvents:
+END_MAIN
+
+ALIGN 4; LocationBasedEvents:
+Vendor(VendorStock,1,1)
+Armory(ArmoryStock,4,1)
+SecretShop(VendorStock,1,3)
+END_MAIN
+
+VendorStock:
+SHLI Heal Restore Vulnerary
+ENDA
+ALIGN 4
+
+ArmoryStock:
+SHLI IronSword IronLance IronAxe
+ENDA
+ALIGN 4
+
+ALIGN 4; MiscBasedEvents:
+CauseGameOverIfLordDies
+DefeatBoss(EndingScene)
+END_MAIN
+
+ALIGN 4; Dunno:
+WORD 0x0
+
+ALIGN 4; Tutorial:
+WORD 0x0
+
+ALIGN 4; TrapData:TrapDataHard:
+ENDTRAP
+
+ALIGN 4; PlayerUnits:PlayerUnitsHard:
+UNIT Seth Paladin 0x0 0x8 [3,3] 0b 0x0 0x0 0x0 [IronSword,Lancereaver,0x6C,0x6C] [0x0,0x0,0x0,0x0]
+UNIT Eirika EirikaLord 0x0 0x8 [4,3] 0b 0x0 0x0 0x0 [Rapier,IronSword,SlimSword,0x0] [0x0,0x0,0x0,0x0]
+UNIT
+
+ALIGN 4; EnemyUnits:
+UNIT ONeill 0x3F 0x0 Level(4,Enemy,0) [6,6] 0b 0x0 0x0 0x0 [0x1F,0x0,0x0,0x0] [0x6,0x3,0x0,0x0]
+UNIT 0x82 Knight 0x0 Level(1,Enemy,1) [6,7] 0b 0x0 0x0 0x0 [Thunder,IronLance,0x0,0x0] [0x0,0xA,0x0,0x0]
+UNIT
+
+ALIGN 4; BeginningScene:
+LOAD1 1 PlayerUnits
+ENUN
+LOAD1 1 EnemyUnits
+ENUN
+ASMC REW_DEBUG_ASMC_setGoldHigh | 1
+ENDA
+
+ALIGN 4; EndingScene:
+CALL 0x9EF164
+ENDA
+}

@@ -44,8 +44,9 @@ void REW_handleInput(struct REW_ProcState* proc);
 void REW_displayActor(struct REW_ProcState* proc, struct REW_RewindEntry* rewindEntry, struct Text* sequenceDesc);
 void REW_displayTarget(struct REW_ProcState* proc, struct REW_RewindEntry* rewindEntry, struct Text* sequenceDesc);
 void REW_displayCombatVerb(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, struct Text* sequenceDesc);
-void REW_initUI(struct REW_ProcState* proc);
-void REW_refreshUI(struct REW_ProcState* proc);
+void REW_uiInit(struct REW_ProcState* proc);
+void REW_uiDrawActionText(struct REW_ProcState* proc);
+void REW_uiRefresh(struct REW_ProcState* proc);
 void REW_procEnd(struct REW_ProcState* proc);
 
 // Data.
@@ -53,8 +54,9 @@ extern const void* REW_menuTSA;                       // UI TSA.
 extern const void* REW_phaseAPDef;                    // Phase icon AP Definition.
 extern const void* REW_upArrowAPDef;                  // Up arrow AP Definition.
 extern const void* REW_downArrowAPDef;                // Down arrow AP Definition.
-extern const u16 REW_phaseIndicator,                  // Text entries.
-REW_phaseBlue, REW_phaseRed, REW_phaseGreen,
-REW_combat, REW_obstacleDestroyed, REW_txtOpenedChest;
+extern const u16 REW_txtPhaseIndicator,               // Text entries.
+REW_txtPhaseBlue, REW_txtPhaseRed, REW_txtPhaseGreen,
+REW_txtCombat, REW_txtObstacleDestroyed,
+REW_txtOpenedChest, REW_txtWait;
 
 #endif // MENU_H

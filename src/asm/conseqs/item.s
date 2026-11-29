@@ -1,5 +1,6 @@
 .thumb
 
+
 @ Whenever a unit equips an item
 @ we need to track how the inventory is reordered.
 @
@@ -10,8 +11,9 @@ push  {r4-r5, r14}
 mov   r4, r0
 mov   r5, r1
 
-@ Call REW_conseqEquipItem.
-ldr   r3, =REW_conseqEquipItem
+@ Call REW_conseqMoveItem.
+mov   r2, #0x1          @ REW_MOVEITEM_TOP
+ldr   r3, =REW_conseqMoveItem
 bl    GOTO_R3
 mov   r0, r4
 mov   r1, r5
@@ -29,6 +31,7 @@ GOTO_R3:
 bx    r3
 GOTO_R0:
 bx    r0
+
 
 @ Track whenever a unit gains an item.
 @
@@ -67,9 +70,37 @@ pop   {r4-r6}
 pop   {r1}
 bx    r1
 
+
 @ Track whenever a unit loses an item.
 @
-@ TODO.
+@ Hooked at 0x19484, UnitRemoveItem
+.global REW_hookItemRemoved
+REW_hookItemRemoved:
+
+@ Vanilla, overwritten by hook.
+push  {r14}
+push  {r0-r1}
+push  {r0-r1}
+
+@ Track moving item to bottom of inventory.
+mov   r2, #0x0          @ REW_MOVEITEM_BOTTOM
+ldr   r3, =REW_conseqMoveItem
+bl    GOTO_R3
+
+@ Track item being removed.
+pop   {r0-r1}
+ldr   r3, =REW_conseqItemRemovedUnit
+bl    GOTO_R3
+
+@ Vanilla, overwritten by hook.
+pop   {r0-r1}
+lsl   r1, #0x1
+mov   r2, r0
+add   r2, #0x1E
+
+@ Return
+ldr   r3, =0x801948D
+bx    r3
 
 
 @ Take a snapshot of a unit's inventory
@@ -104,6 +135,7 @@ mov   r0, r4      @ Need proc* when we return.
 @ Return.
 ldr   r3, =0x809EB47
 bx    r3
+
 
 @ Compare unit's inventory to prior snapshot
 @ and track the two inventories.

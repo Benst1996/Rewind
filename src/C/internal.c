@@ -1,6 +1,25 @@
 #include <stdio.h>
 #include "internal.h"
 
+// Used by REW_isRewindEntryAnAction to determine
+// if a rewindEntry is an action.
+const bool actionDiffTypes[0x80] = {
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,   // Vanilla actions 0x00 through 0x3F.
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   // Custom actions/consequences, 0x40 onwards.
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+// Compares a given rewindEntry's diffType against an array of diffTypes
+// to determine if the rewindEntry is an action.
+bool REW_isRewindEntryAnAction(struct REW_RewindEntry* entry) {
+  return actionDiffTypes[entry->diffType];
+}
+
 // Clears given rewind sequence by setting size value to 0.
 void REW_clearRewindSeq(struct REW_RewindSequence* sequence) {
   sequence->size = 0;
@@ -232,9 +251,11 @@ struct REW_RewindEntry* REW_lastEntry(struct REW_RewindSequence* seq) {
 // args:
 //  - seq: rewindSequence to search through.
 //  - entry: first entry in the sequence to search from onwards.
-//  - diffType: diffType of entry we're searching.
+//  - diffTypes: array of diffTypes that match the entry we're looking for.
+//  - numberOfDiffTypes: size of diffTypes array.
 // Returns first matching entry found or NULL if no such entry is in the sequence.
-struct REW_RewindEntry* REW_findEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, u8 diffType) {
+struct REW_RewindEntry* REW_findEntry(struct REW_RewindSequence* seq, struct REW_RewindEntry* entry, const u8* diffTypes, int numberOfDiffTypes) {
+  int i;
   
   // If the sequence is empty, then entry not found.
   if (REW_isSequenceEmpty(seq))
@@ -243,9 +264,11 @@ struct REW_RewindEntry* REW_findEntry(struct REW_RewindSequence* seq, struct REW
   // Iterate over sequence's rewindEntries.
   while (entry != NULL) {
     
-    // If diffType matches, return this entry.
-    if (entry->diffType == diffType)
-      return entry;
+    // If diffType matches any of given diffTypes, return this entry.
+    for (i = 0; i < numberOfDiffTypes; i++) {
+      if (entry->diffType == diffTypes[i])
+        return entry;
+    }
     
     // Otherwise iterate.
     entry = REW_nextEntry(seq, entry);

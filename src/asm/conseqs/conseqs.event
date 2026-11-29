@@ -39,6 +39,10 @@ PUSH
     ORG 0x17948
       jumpToHack(REW_hookItemObtained)
     
+    // Track whenever a unit loses an item.
+    ORG 0x19484
+      jumpToHack(REW_hookItemRemoved)
+    
     // Track whenever an item is taken from supply by a unit.
     //ORG 0x9E324
       //callHack_r3(REW_hookItemTakenFromSupply)

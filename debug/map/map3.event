@@ -1,0 +1,6 @@
+ALIGN 4; REW_DEBUG_map3:
+#incbin "map3_data.dmp"
+
+REW_DEBUG_map3Changes:
+TileMapEnd
+ALIGN 4

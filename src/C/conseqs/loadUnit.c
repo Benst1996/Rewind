@@ -53,13 +53,14 @@ void REW_conseqFinalizeUnits() {
   struct Unit* unit;
   struct UnitDefinition* unitDefData;
   struct REW_RewindEntry* entry = REW_curSequence->entry;
+  const u8 diffType = REW_CONSEQ_UNITLOAD_INIT;
   
   // Ignore if sequence is empty.
-  if (REW_curSequence->size == 0)
+  if (REW_isSequenceEmpty(REW_curSequence))
     return;
   
   // Find all prior REW_CONSEQ_UNITLOAD_INIT rewindEntries.
-  entry = REW_findEntry(REW_curSequence, entry, REW_CONSEQ_UNITLOAD_INIT);
+  entry = REW_findEntry(REW_curSequence, entry, &diffType, 1);
   while (entry != NULL) {
     
     // Set unit's position to final position.
@@ -76,6 +77,6 @@ void REW_conseqFinalizeUnits() {
     
     // Iterate.
     entry = REW_nextEntry(REW_curSequence, entry);
-    entry = REW_findEntry(REW_curSequence, entry, REW_CONSEQ_UNITLOAD_INIT);
+    entry = REW_findEntry(REW_curSequence, entry, &diffType, 1);
   }
 }

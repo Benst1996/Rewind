@@ -5,23 +5,26 @@
 ## REW_menuCommandDesc
 TODO description of rewind.[X]
 
-## REW_combat
+## REW_txtCombat
  attacked [X]
 
-## REW_obstacleDestroyed
+## REW_txtObstacleDestroyed
  destroyed [X]
 
 ## REW_txtOpenedChest
  opened chest.[X]
 
-## REW_phaseIndicator
+## REW_txtWait
+ waited.[X]
+
+## REW_txtPhaseIndicator
 Phase [X]
 
-## REW_phaseBlue
+## REW_txtPhaseBlue
 Player phase starts.[X]
 
-## REW_phaseRed
+## REW_txtPhaseRed
 Enemy phase starts.[X]
 
-## REW_phaseGreen
+## REW_txtPhaseGreen
 Other phase starts.[X]

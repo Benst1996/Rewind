@@ -19,6 +19,10 @@ enum {
   REW_REORDER_FUTURE = false,
   REW_REORDER_PAST = true,
   
+  // Moving items to start or end of inventory.
+  REW_MOVEITEM_TOP = true,
+  REW_MOVEITEM_BOTTOM = false,
+  
 };
 
 // Rewind entry data.
@@ -72,9 +76,9 @@ void REW_redoItemRemovedSupply(struct REW_RewindEntry* entry);
 void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry);
 void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry);
 
-void REW_conseqEquipItem(struct Unit* unit, int itemSlot);
+void REW_conseqMoveItem(struct Unit* unit, int itemSlot, bool direction);
 void REW_conseqItemObtainedUnit(struct Unit* unit, u16 item, bool wasItemObtainedSuccessfully);
-void REW_conseqItemRemovedUnit(struct Unit* unit, u16 item);
+void REW_conseqItemRemovedUnit(struct Unit* unit, int itemSlot);
 void REW_conseqItemObtainedSupply(u16 item);
 void REW_conseqItemRemovedSupply(u16 item);
 

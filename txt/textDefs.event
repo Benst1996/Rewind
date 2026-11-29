@@ -6,12 +6,13 @@
 
 #define REW_menuCommandName $D4C
 #define REW_menuCommandDesc $D4D
-#define REW_combat $D4E
-#define REW_obstacleDestroyed $D4F
+#define REW_txtCombat $D4E
+#define REW_txtObstacleDestroyed $D4F
 #define REW_txtOpenedChest $D50
-#define REW_phaseIndicator $D51
-#define REW_phaseBlue $D52
-#define REW_phaseRed $D53
-#define REW_phaseGreen $D54
+#define REW_txtWait $D51
+#define REW_txtPhaseIndicator $D52
+#define REW_txtPhaseBlue $D53
+#define REW_txtPhaseRed $D54
+#define REW_txtPhaseGreen $D55
 
 #endif // TEXT_DEFINITIONS_ENTRIES_TXT

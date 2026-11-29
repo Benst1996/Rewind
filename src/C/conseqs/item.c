@@ -158,8 +158,10 @@ void REW_undoItemObtainedUnit(struct REW_RewindEntry* entry) {
 }
 
 // Undo unit losing an item.
-void REW_undoItemRemovedUnit(struct REW_RewindEntry* entry) { 
-
+void REW_undoItemRemovedUnit(struct REW_RewindEntry* entry) {
+  
+  // Comes down to the same thing.
+  REW_redoItemObtainedUnit(entry);
 }
 
 // Undo item sent to supply.
@@ -188,10 +190,11 @@ void REW_redoItemObtainedUnit(struct REW_RewindEntry* entry) {
     return;
   
   // Can't re-add item if inventory is full.
-  // We shouldn't get here.
   itemCount = GetUnitItemCount(unit);
-  if (itemCount >= UNIT_ITEM_COUNT)
+  if (itemCount >= UNIT_ITEM_COUNT) {
+    // FIXME, add debug printing, we're not supposed to get here!
     return;
+  }
   
   // Add obtained item to unit's inventory.
   unit->items[itemCount] = itemUnit->item;
@@ -199,7 +202,9 @@ void REW_redoItemObtainedUnit(struct REW_RewindEntry* entry) {
 
 // Redo unit losing an item.
 void REW_redoItemRemovedUnit(struct REW_RewindEntry* entry) { 
-
+  
+  // Comes down to the same thing.
+  REW_undoItemObtainedUnit(entry);
 }
 
 // Redo item removed from supply.
@@ -344,27 +349,37 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
 
 // Track when a unit equips a different item.
 // - itemSlot is the new slot the to-be-equipped item previously occupied.
-void REW_conseqEquipItem(struct Unit* unit, int itemSlot) {
+// - direction determines if item is moved to the top or bottom of inventory.
+void REW_conseqMoveItem(struct Unit* unit, int itemSlot, bool direction) {
   struct REW_RewindEntry* entry;
   struct REW_InventoryReorder* inventoryReorder;
   struct REW_ReorderPositions* reorderPositions;
   struct REW_UnitMove* unitMove;
-  int i;
-  u16 itemsFuture[UNIT_ITEM_COUNT];
-  u16 itemsPast[UNIT_ITEM_COUNT];
+  int i, itemCount;
+  u16 itemsFuture[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
+  u16 itemsPast[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
+  int itemPositions[UNIT_ITEM_COUNT - 1] = {0, 0, 0, 0};
   u8 x, y;
-  
-  // Nothing to reorder.
-  if (itemSlot <= 0)
-    return;
   
   // If unit is not valid, return.
   if (!UNIT_IS_VALID(unit))
     return;
   
+  // If item is already in designated slot,
+  // nothing to reorder, return.
+  if (direction == REW_MOVEITEM_TOP && itemSlot <= 0)
+    return;
+  
+  // Same as above.
+  if (direction == REW_MOVEITEM_BOTTOM && itemSlot >= (UNIT_ITEM_COUNT - 1))
+    return;
+  
   // Don't track reordering for temporary/copy units.
   if (GetUnit(unit->index) != unit)
     return;
+  
+  // Determine how many items unit has.
+  itemCount = GetUnitItemCount(unit);
   
   // If possible, merge inventoryReorder into existing preceding
   // REW_CONSEQ_INVENTORYREORDER instead of creating a new one.
@@ -389,18 +404,38 @@ void REW_conseqEquipItem(struct Unit* unit, int itemSlot) {
       inventoryReorder = (struct REW_InventoryReorder*)entry->data;
       reorderPositions = (struct REW_ReorderPositions*)&entry->flags;
       
+      // Confirm it's the same unit by checking the coordinates.
       if (inventoryReorder->x == x && inventoryReorder->y == y) {
         
         // Create what will be the new inventory setup
         // when item gets equipped.
-        itemsFuture[0] = unit->items[itemSlot];
-        for (i = 1; i < UNIT_ITEM_COUNT; i++) {
+        if (direction == REW_MOVEITEM_TOP) {
           
-          if (i <= itemSlot)
-            itemsFuture[i] = unit->items[i - 1];
-          else
-            itemsFuture[i] = unit->items[i];
+          // Move equipped item to top.
+          itemsFuture[0] = unit->items[itemSlot];
+          
+          // Move all items that were above item down by one.
+          // Other items are left in the same slot.
+          for (i = 1; i < itemCount; i++) {
+            if (i <= itemSlot)
+              itemsFuture[i] = unit->items[i - 1];
+            else
+              itemsFuture[i] = unit->items[i];
+          }
+
+        } else {  // direction == REW_MOVEITEM_BOTTOM
         
+          // Move equipped item to bottom.
+          itemsFuture[itemCount - 1] = unit->items[itemSlot];
+          
+          // Move all items that were below item up by one.
+          // Other items are left in the same slot.
+          for (i = 0; i < itemCount - 1; i++) {
+            if (i <= itemSlot)
+              itemsFuture[i] = unit->items[i + 1];
+            else
+              itemsFuture[i] = unit->items[i];
+          }
         }
         
         // Create past inventory-order.
@@ -434,23 +469,39 @@ void REW_conseqEquipItem(struct Unit* unit, int itemSlot) {
   inventoryReorder->x = unit->xPos;
   inventoryReorder->y = unit->yPos;
   
-  // Setup default inventory order.
-  reorderPositions->item1Pos = 1;       // This item is guaranteed to have moved one down.
-  reorderPositions->item2Pos = 0;
-  reorderPositions->item3Pos = 0;
-  reorderPositions->item4Pos = 0;
-  
-  // Second item location.
-  if (itemSlot > 1)
-    reorderPositions->item2Pos = 1;
-  
-  // Third item location.
-  if (itemSlot > 2)
-    reorderPositions->item3Pos = 1;
-  
-  // Fourth item location.
-  if (itemSlot > 3)
-    reorderPositions->item4Pos = 1;
+  // Setup inventory order.
+  if (direction == REW_MOVEITEM_TOP) {
+    // When moving item to top.
+    
+    // Setup default inventory order 
+    reorderPositions->item1Pos = 1;       // This item is guaranteed to have moved one down.
+    reorderPositions->item2Pos = 0;
+    reorderPositions->item3Pos = 0;
+    reorderPositions->item4Pos = 0;
+    
+    // Second item location.
+    if (itemSlot > 1)
+      reorderPositions->item2Pos = 1;
+    
+    // Third item location.
+    if (itemSlot > 2)
+      reorderPositions->item3Pos = 1;
+    
+    // Fourth item location.
+    if (itemSlot > 3)
+      reorderPositions->item4Pos = 1;
+    
+  } else { // direction == REW_MOVEITEM_BOTTOM
+    // When moving item to bottom.
+    
+    // itemPositions is filled with zeroes.
+    itemPositions[itemSlot] = (itemCount - 1) - itemSlot;
+    
+    reorderPositions->item1Pos = itemPositions[0];
+    reorderPositions->item2Pos = itemPositions[1];
+    reorderPositions->item3Pos = itemPositions[2];
+    reorderPositions->item4Pos = itemPositions[3];
+  }
   
   // Align rewindEntry.
   REW_alignEntry();
@@ -495,8 +546,8 @@ void REW_conseqItemObtainedUnit(struct Unit* unit, u16 item, bool wasItemObtaine
   itemUnit = (struct REW_ItemUnit*)entry->data;
   
   // Track unit's X and Y.
-  itemUnit->x = gActiveUnit->xPos;
-  itemUnit->y = gActiveUnit->yPos;
+  itemUnit->x = unit->xPos;
+  itemUnit->y = unit->yPos;
   
   // Track item.
   itemUnit->item = item;
@@ -506,9 +557,12 @@ void REW_conseqItemObtainedUnit(struct Unit* unit, u16 item, bool wasItemObtaine
 }
 
 // Track when a unit loses an item.
-void REW_conseqItemRemovedUnit(struct Unit* unit, u16 item) {
+// - itemSlot argument contains the slot the to-be-removed
+//   item occupies at the moment.
+void REW_conseqItemRemovedUnit(struct Unit* unit, int itemSlot) {
   struct REW_RewindEntry* entry;
   struct REW_ItemUnit* itemUnit;
+  int itemCount;
   
   // If we are in preparations nothing to track; Return.
   if (PrepAtMenuExists(NULL))
@@ -522,10 +576,12 @@ void REW_conseqItemRemovedUnit(struct Unit* unit, u16 item) {
   if (!UNIT_IS_VALID(unit))
     return;
   
-  // If unit has no HP (unit is being loaded),
-  // don't track; Return.
-  if (unit->curHP == 0)
+  // If unit has no items, nothing to remove.
+  itemCount = GetUnitItemCount(unit);
+  if (itemCount <= 0) {
+    // FIXME, add debug printing, we're not supposed to get here!
     return;
+  }
   
   // Create new RewindEntry for REW_CONSEQ_ITEMREMOVED_UNIT.
   entry = REW_mallocNewRewindEntry(REW_CONSEQ_ITEMREMOVED_UNIT_SIZE);
@@ -536,11 +592,11 @@ void REW_conseqItemRemovedUnit(struct Unit* unit, u16 item) {
   itemUnit = (struct REW_ItemUnit*)entry->data;
   
   // Track unit's X and Y.
-  itemUnit->x = gActiveUnit->xPos;
-  itemUnit->y = gActiveUnit->yPos;
+  itemUnit->x = unit->xPos;
+  itemUnit->y = unit->yPos;
   
   // Track item.
-  itemUnit->item = item;
+  itemUnit->item = unit->items[itemSlot];
   
   // Align rewindEntry.
   REW_alignEntry();
