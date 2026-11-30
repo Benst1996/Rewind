@@ -13,7 +13,7 @@ enum {
   REW_CONSEQ_ITEMOBTAINED_SUPPLY_SIZE = 2,
   REW_CONSEQ_ITEMREMOVED_SUPPLY_SIZE = 2,
   
-  REW_CONSEQ_UNITSUPPLYEXCHANGE_SIZE = UNIT_ITEM_COUNT * 2 * 2,
+  REW_CONSEQ_UNITSUPPLYEXCHANGE_SIZE = 2 + UNIT_ITEM_COUNT * 2 * 2,
   
   // Reordering inventory.
   REW_REORDER_FUTURE = false,
@@ -22,6 +22,10 @@ enum {
   // Moving items to start or end of inventory.
   REW_MOVEITEM_TOP = true,
   REW_MOVEITEM_BOTTOM = false,
+  
+  // Used to make changes to supply without
+  // adding those changes to the rewindSequence.
+  REW_DONOTTRACKSUPPLYCHANGE = (1 << 31),
   
 };
 
@@ -79,13 +83,13 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry);
 void REW_conseqMoveItem(struct Unit* unit, int itemSlot, bool direction);
 void REW_conseqItemObtainedUnit(struct Unit* unit, u16 item, bool wasItemObtainedSuccessfully);
 void REW_conseqItemRemovedUnit(struct Unit* unit, int itemSlot);
-void REW_conseqItemObtainedSupply(u16 item);
-void REW_conseqItemRemovedSupply(u16 item);
+void REW_conseqItemObtainedSupply(int item);
+void REW_conseqItemRemovedSupply(int item);
 
 void REW_conseqSupplyWriteInventorySnapshot(struct Unit* unit, u16* snapshotPtr);
 void REW_conseqSupplyTrackInventoryChanges(struct Unit* unit, u16* snapshotPtr);
 
-void REW_undoItemObtained(struct REW_RewindSequence* sequence, struct REW_RewindEntry* entry);
-void REW_redoItemObtained(struct REW_RewindSequence* sequence, struct REW_RewindEntry* entry);
+int REW_removeItemFromSupply(int item);
+void REW_refactorSupply();
 
 #endif // ITEM_H

@@ -391,25 +391,3 @@ void REW_loadUnit(struct Unit* unit, struct REW_UnitDefData* unitDefData, s8 x, 
   // Set index to reflect faction.
   unit->index = unitDef.allegiance << 6;
 }
-
-// Vanilla's RemoveItemFromConvoy requires an index
-// and GetConvoyItemSlot doesn't care about the item's uses
-// so we need to make a function for our needs.
-//
-// Removes the item from supply and returns 0.
-// If item isn't in supply, return -1 instead.
-int REW_removeItemFromSupply(u16 item) {
-  int i;
-  u16* supply = GetConvoyItemArray();
-  
-  // Find item in supply.
-  for (i = 0; i < CONVOY_ITEM_COUNT; i++) {
-    if (supply[i] == item) {
-      supply[i] = 0;
-      return 0;
-    }
-  }
-  
-  // Couldn't find item.
-  return -1;
-}

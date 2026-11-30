@@ -165,13 +165,36 @@ void REW_undoItemRemovedUnit(struct REW_RewindEntry* entry) {
 }
 
 // Undo item sent to supply.
-void REW_undoItemObtainedSupply(struct REW_RewindEntry* entry) { 
-
+void REW_undoItemObtainedSupply(struct REW_RewindEntry* entry) {
+  int index;
+  int item = ((u16*)entry->data)[0];
+  
+  // Items are technically halfwords/shorts.
+  item &= 0xFFFF;
+  
+  // Find item in supply.
+  index = GetConvoyItemSlot(item);
+  
+  // Couldn't find item in convoy.
+  if (index == -1) {
+    // FIXME. This situation is odd. Add debugprinting!
+    return;
+  }
+  
+  // Set REW_DONOTTRACKSUPPLYCHANGE, so that
+  // we won't add the supplyChange to a rewindSequence.
+  item |= REW_DONOTTRACKSUPPLYCHANGE;
+  
+  // Remove item from supply.
+  REW_removeItemFromSupply(item);
+  REW_refactorSupply();
 }
 
 // Undo item removed from supply.
 void REW_undoItemRemovedSupply(struct REW_RewindEntry* entry) { 
-
+  
+  // Comes down to the same thing.
+  REW_redoItemObtainedSupply(entry);
 }
 
 // Redo unit obtaining an item.
@@ -209,23 +232,37 @@ void REW_redoItemRemovedUnit(struct REW_RewindEntry* entry) {
 
 // Redo item removed from supply.
 void REW_redoItemObtainedSupply(struct REW_RewindEntry* entry) { 
-
+  int item = ((u16*)entry->data)[0];
+  
+  // Set REW_DONOTTRACKSUPPLYCHANGE, so that
+  // we won't add the supplyChange to a rewindSequence.
+  item |= REW_DONOTTRACKSUPPLYCHANGE;
+  
+  // Add item to supply.
+  if (AddItemToConvoy(item) == -1) {
+    // Couldn't add item to supply (supply full?)
+    // FIXME Add debugprinting!
+    ;
+  }
 }
 
 // Redo item removed from supply.
 void REW_redoItemRemovedSupply(struct REW_RewindEntry* entry) { 
-
+  
+  // Comes down to the same thing.
+  REW_undoItemObtainedSupply(entry);
 }
 
 // Undo unit exchanging items with supply.
 void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry) {
   s8 unitID;
   struct Unit* unit;
-  int a, b;
+  int a, b, item;
   u16 itemsBefore[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
   u16 itemsAfter[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
   struct REW_UnitSupplyExchange* unitSupplyExchange;
   unitSupplyExchange = (struct REW_UnitSupplyExchange*)entry->data;
+  bool doesSupplyNeedRefactoring;
   
   // Find unit.
   unitID = gBmMapUnit[unitSupplyExchange->y][unitSupplyExchange->x];
@@ -257,23 +294,40 @@ void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry) {
   }
   
   // Remove leftover before-items from supply.
+  doesSupplyNeedRefactoring = false;
   for (b = 0; b < UNIT_ITEM_COUNT; b++) {
     if (itemsBefore[b] != 0) {
-      if (REW_removeItemFromSupply(itemsBefore[b]) == -1) {
+      
+      // Don't track item in rewindSequence.
+      item = ((u32)itemsBefore[b]) | REW_DONOTTRACKSUPPLYCHANGE;
+      
+      if (REW_removeItemFromSupply(item) == -1) {
         // Item could not be found in supply.
         // FIXME, add debug printing, we're not supposed to get here!
         ;
+      } else {
+        doesSupplyNeedRefactoring = true;
       }
     }
   }
+  // Refactor supply if at least one item was removed.
+  if (doesSupplyNeedRefactoring)
+    REW_refactorSupply();
   
-  // Cleans up empty item gaps in supply.
+  // Clean up empty item gaps in supply.
+  // ShrinkConvoyItemList doesn't clear gGenericBuffer before using it,
+  // which is why we clear it beforehand.
+  CpuFill32(0, gGenericBuffer, CONVOY_ITEM_COUNT * 2);
   ShrinkConvoyItemList();
   
   // Add leftover after-items to supply.
   for (a = 0; a < UNIT_ITEM_COUNT; a++) {
     if (itemsAfter[a] != 0) {
-      if (AddItemToConvoy(itemsAfter[a]) == -1) {
+      
+      // Don't track item in rewindSequence.
+      item = ((u32)itemsAfter[a]) | REW_DONOTTRACKSUPPLYCHANGE;
+      
+      if (AddItemToConvoy(item) == -1) {
         // No more room in supply for item.
         // FIXME, add debug printing, we're not supposed to get here!
         ;
@@ -286,11 +340,12 @@ void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry) {
 void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
   s8 unitID;
   struct Unit* unit;
-  int a, b;
+  int a, b, item;
   u16 itemsBefore[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
   u16 itemsAfter[UNIT_ITEM_COUNT] = {0, 0, 0, 0, 0};
   struct REW_UnitSupplyExchange* unitSupplyExchange;
   unitSupplyExchange = (struct REW_UnitSupplyExchange*)entry->data;
+  bool doesSupplyNeedRefactoring;
   
   // Find unit.
   unitID = gBmMapUnit[unitSupplyExchange->y][unitSupplyExchange->x];
@@ -322,23 +377,40 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
   }
   
   // Remove leftover after-items from supply.
+  doesSupplyNeedRefactoring = false;
   for (a = 0; a < UNIT_ITEM_COUNT; a++) {
     if (itemsAfter[a] != 0) {
-      if (REW_removeItemFromSupply(itemsAfter[a]) == -1) {
+      
+      // Don't track item in rewindSequence.
+      item = ((u32)itemsAfter[a]) | REW_DONOTTRACKSUPPLYCHANGE;
+      
+      if (REW_removeItemFromSupply(item) == -1) {
         // Item could not be found in supply.
         // FIXME, add debug printing, we're not supposed to get here!
         ;
+      } else {
+        doesSupplyNeedRefactoring = true;
       }
     }
   }
+  // Refactor supply if at least one item was removed.
+  if (doesSupplyNeedRefactoring)
+    REW_refactorSupply();
   
-  // Cleans up empty item gaps in supply.
+  // Clean up empty item gaps in supply.
+  // ShrinkConvoyItemList doesn't clear gGenericBuffer before using it,
+  // which is why we clear it beforehand.
+  CpuFill32(0, gGenericBuffer, CONVOY_ITEM_COUNT * 2);
   ShrinkConvoyItemList();
   
   // Add leftover before-items to supply.
   for (b = 0; b < UNIT_ITEM_COUNT; b++) {
     if (itemsBefore[b] != 0) {
-      if (AddItemToConvoy(itemsBefore[b]) == -1) {
+      
+      // Don't track item in rewindSequence.
+      item = ((u32)itemsBefore[b]) | REW_DONOTTRACKSUPPLYCHANGE;
+      
+      if (AddItemToConvoy(item) == -1) {
         // No more room in supply for item.
         // FIXME, add debug printing, we're not supposed to get here!
         ;
@@ -603,9 +675,14 @@ void REW_conseqItemRemovedUnit(struct Unit* unit, int itemSlot) {
 }
 
 // Track when an item is sent to supply.
-void REW_conseqItemObtainedSupply(u16 item) {
+void REW_conseqItemObtainedSupply(int item) {
   struct REW_RewindEntry* entry;
   u16* rewindEntryItem;
+  
+  // If REW_DONOTTRACKSUPPLYCHANGE bit is set,
+  // Do not track the supply change.
+  if (item & REW_DONOTTRACKSUPPLYCHANGE)
+    return;
   
   // If we are in preparations nothing to track; Return.
   if (PrepAtMenuExists(NULL))
@@ -613,6 +690,13 @@ void REW_conseqItemObtainedSupply(u16 item) {
   
   // If we are in world map nothing to track; Return.
   if (WM_Exists())
+    return;
+  
+  // If unit is exchanging with supply,
+  // item will be tracked in an
+  // REW_CONSEQ_UNITSUPPLYEXCHANGE rewindEntry.
+  // So we don't need to track it.
+  if (Proc_Find(ProcScr_BmSupplyScreen) != NULL)
     return;
   
   // Create new RewindEntry for REW_CONSEQ_ITEMOBTAINED_SUPPLY.
@@ -623,16 +707,21 @@ void REW_conseqItemObtainedSupply(u16 item) {
   
   // Track item.
   rewindEntryItem = (u16*)entry->data;
-  rewindEntryItem[0] = item;
+  rewindEntryItem[0] = (u16)item;
   
   // Align rewindEntry.
   REW_alignEntry();
 }
 
 // Track when an item is removed from supply.
-void REW_conseqItemRemovedSupply(u16 item) {
+void REW_conseqItemRemovedSupply(int item) {
   struct REW_RewindEntry* entry;
   u16* rewindEntryItem;
+  
+  // If REW_DONOTTRACKSUPPLYCHANGE bit is set,
+  // Do not track the supply change.
+  if (item & REW_DONOTTRACKSUPPLYCHANGE)
+    return;
   
   // If we are in preparations nothing to track; Return.
   if (PrepAtMenuExists(NULL))
@@ -640,6 +729,13 @@ void REW_conseqItemRemovedSupply(u16 item) {
   
   // If we are in world map nothing to track; Return.
   if (WM_Exists())
+    return;
+  
+  // If unit is exchanging with supply,
+  // item will be tracked in an
+  // REW_CONSEQ_UNITSUPPLYEXCHANGE rewindEntry.
+  // So we don't need to track it.
+  if (Proc_Find(ProcScr_BmSupplyScreen) != NULL)
     return;
   
   // Create new RewindEntry for REW_CONSEQ_ITEMREMOVED_SUPPLY.
@@ -650,7 +746,7 @@ void REW_conseqItemRemovedSupply(u16 item) {
   
   // Track item.
   rewindEntryItem = (u16*)entry->data;
-  rewindEntryItem[0] = item;
+  rewindEntryItem[0] = (u16)item;
   
   // Align rewindEntry.
   REW_alignEntry();
@@ -730,4 +826,56 @@ void REW_conseqSupplyTrackInventoryChanges(struct Unit* unit, u16* snapshotPtr) 
   
   // Align rewindEntry.
   REW_alignEntry();
+}
+
+// Vanilla's RemoveItemFromConvoy requires an index
+// and GetConvoyItemSlot doesn't care about the item's uses.
+// Vanilla's RemoveItemFromConvoy also refactors the convoy
+// once per item removed, which is excessive when removing
+// multiple items. Therefore this function for our needs.
+//
+// Removes the item from supply and returns 0.
+// If item isn't in supply, return -1 instead.
+// Also calls REW_conseqItemRemovedSupply.
+int REW_removeItemFromSupply(int item) {
+  int i;
+  u16* supply = GetConvoyItemArray();
+  
+  // Find item in supply.
+  for (i = 0; i < CONVOY_ITEM_COUNT; i++) {
+    if (supply[i] == (u16)item) {
+      
+      // Create a new rewindEntry if applicable.
+      REW_conseqItemRemovedSupply(item);
+      
+      // Clear item.
+      supply[i] = 0;
+      return 0;
+    }
+  }
+  
+  // Couldn't find item.
+  return -1;
+}
+
+// Cleans up empty entries in the supply
+// ensuring no gaps between items exist.
+void REW_refactorSupply() {
+  int i, j;
+  u16* supply = GetConvoyItemArray();
+  
+  // Shift items into gaps.
+  j = 0;
+  for (i = j; i < CONVOY_ITEM_COUNT; i++) {
+    if (supply[i] != 0) {
+      supply[j] = supply[i];
+      j++;
+    }
+  }
+  
+  // Clean up the remaining items.
+  while (j < CONVOY_ITEM_COUNT) {
+    supply[j] = 0;
+    j++;
+  }
 }

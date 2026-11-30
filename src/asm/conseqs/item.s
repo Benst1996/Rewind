@@ -103,6 +103,70 @@ ldr   r3, =0x801948D
 bx    r3
 
 
+@ Track whenever an item is added to supply.
+@
+@ RegisterValues:
+@   r0: slot item was added to, or -1 if item was not added.
+@   r4: item that was added if item was added.
+@
+@ Hooked at 0x315BC, AddItemToConvoy.
+.global REW_hookItemAddedToSupply
+REW_hookItemAddedToSupply:
+
+@ Check if item was added to supply.
+@ If not, we don't need to track it.
+mov   r1, #0x1
+neg   r1, r1
+cmp   r0, r1
+beq   return1
+  
+  @ Track item being added to Supply.
+  push  {r0}
+  mov   r0, r4
+  ldr   r3, =REW_conseqItemObtainedSupply
+  bl    GOTO_R3
+  pop   {r0}
+
+return1:
+pop   {r4}
+pop   {r1}
+bx    r1
+
+
+@ Track whenever an item is removed from supply.
+@
+@ RegisterValues:
+@   r0: index of item to be removed.
+@
+@ Hooked at 0x315CC, RemoveItemFromConvoy.
+.global REW_hookItemRemovedFromSupply
+REW_hookItemRemovedFromSupply:
+
+@ Vanilla, overwritten by hook.
+push  {r14}
+ldr   r1, =gConvoyItemArray
+lsl   r2, r0, #0x1
+add   r2, r1
+push  {r2}
+
+@ Preserve REW_DONOTTRACKSUPPLYCHANGE bit if set
+@ and add it to the item before calling REW_conseqItemRemovedSupply.
+mov   r1, #0x1
+lsl   r1, #0x1F
+and   r1, r0
+ldrh  r0, [r2]
+orr   r0, r1
+
+@ Track item being removed from Supply.
+ldr   r3, =REW_conseqItemRemovedSupply
+bl    GOTO_R3
+
+@ Return.
+pop   {r0}
+ldr   r3, =0x80315D5
+bx    r3
+
+
 @ Take a snapshot of a unit's inventory
 @ before they interact with the supply.
 @ We allocate an additional 0xA bytes 

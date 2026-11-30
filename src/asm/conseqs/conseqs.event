@@ -43,6 +43,29 @@ PUSH
     ORG 0x19484
       jumpToHack(REW_hookItemRemoved)
     
+    // Track whenever an item is added to the convoy.
+    // We shuffle the function a little so we have enough
+    // room for a hook.
+    ORG 0x31598
+      SHORT 0x490A
+    ORG 0x315A0
+      SHORT 0x4A09
+    ORG 0x315A6
+      SHORT 0xD102
+    ORG 0x315AC
+      SHORT 0xE006
+    ORG 0x315AE
+      SHORT 0x3202 0x3301 0x2B63 0xDDF5
+      SHORT 0x85CC 0x2001 0x4240 
+      jumpToHack(REW_hookItemAddedToSupply)
+      WORD  0x0202BCB0 0x0203A81C
+    
+    // Track whenever an item is removed from the convoy.
+    // This function is unused in vanilla, but just in case
+    // we or someone else ends up using it, there's a hook now.
+    ORG 0x315CC
+      jumpToHack(REW_hookItemRemovedFromSupply)
+    
     // Track whenever an item is taken from supply by a unit.
     //ORG 0x9E324
       //callHack_r3(REW_hookItemTakenFromSupply)

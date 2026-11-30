@@ -157,7 +157,6 @@ void REW_getCoordinateDifference(struct REW_UnitChangeData* unitChangeData, u16 
 u8 REW_getUnitID(struct REW_UnitData* unitData, u16 size, u8 mode);
 void REW_hideRoofedUnits();
 void REW_loadUnit(struct Unit* unit, struct REW_UnitDefData* unitDefData, s8 x, s8 y);
-int REW_removeItemFromSupply(u16 item);
 
 extern const u16* REW_rewindMaxSize;
 extern const u16* REW_curSequenceMaxSize;
