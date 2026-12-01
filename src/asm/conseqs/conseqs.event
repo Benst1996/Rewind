@@ -65,16 +65,6 @@ PUSH
     // we or someone else ends up using it, there's a hook now.
     ORG 0x315CC
       jumpToHack(REW_hookItemRemovedFromSupply)
-    
-    // Track whenever an item is taken from supply by a unit.
-    //ORG 0x9E324
-      //callHack_r3(REW_hookItemTakenFromSupply)
-      //SHORT 0x0       // NOP
-    
-    // Track whenever an item is given to supply by a unit.
-    //ORG 0x9E87C
-      //callHack_r3(REW_hookItemGivenToSupply)
-      //SHORT 0x0       // NOP
 
     // Take a snapshot of a unit's inventory before they interact with supply.
     ORG 0x9EB38
@@ -83,64 +73,14 @@ PUSH
     // Compare unit's inventory to prior snapshot and track the two inventories.
     ORG 0x9EA7C
       jumpToHack(REW_hookSupplyTrackInventories)
-    
-  
-    // Item obtained through loot-drop, event or chest.
-    /*
-    ORG 0x2F510   // Track key item used.
-      jumpToHack(REW_hookLootChestReceive5)
-    ORG 0x1E0A2       // Inventory may or may not be full.
-      SHORT 0x0       // NOP
-      jumpToHack(REW_hookLootChestReceive1)
-    ORG 0x1E188       // Inventory full, send different item to convoy.
-      jumpToHack(REW_hookLootChestReceive2)
-    ORG 0x1E1DC       // Inventory full, send obtained item to convoy.
-      jumpToHack(REW_hookLootChestReceive3)
-    ORG 0x1E2B2       // Inventory full, convoy full/unavailable. discard different item.
-      SHORT 0x0       // NOP
-      jumpToHack(REW_hookLootChestReceive4)
-    */
-  
-    // Item obtained through drop/steal/chest.
-  
-      // - Inventory not full.
-      //   TODO
-    
-      //  - Inventory full,
-      //    supply unavailable/full,
-      //    discard one of the not-just-obtained items.
-      ORG 0x1E2B4
-      //    TODO
       
-      //  - Inventory full,
-      //    supply unavailable/full,
-      //    discard the just obtained item.
-      // No need to track anything as neither inventory nor supply changes.
-        
-      //  - Inventory full,
-      //    supply available,
-      //    send one of the not-just-obtained items to supply.
-      ORG 0x1E188
-      //    TODO
-      
-      //  - Inventory full,
-      //    supply available,
-      //    send the just obtained item to supply.
-      ORG 0x1E1DC
-      //    TODO
+    // Take a snapshot of two units' inventories before they trade.
+    ORG 0x2DD7C
+      jumpToHack(REW_hookTradeTakeSnapshot)
     
-    // Trading with supply.
-    
-      // - Take from supply.
-      ORG 0x9E2C8
-      //   TODO
-      
-      // - Give to supply.
-      ORG 0x9E85C
-      //   TODO
-      
-    // Trading with other unit.
-      // TODO
+    // Compare trading units' inventories to prior snapshot and track the differences.
+    ORG 0x2DB48
+      jumpToHack(REW_hookTradeTrackInventories)
 
 POP
 

@@ -107,6 +107,26 @@ void REW_reorderInventory(u16* inventory, u16* resultInventory, struct REW_Reord
   }
 }
 
+// Used when two units are trading.
+// Given two before- and two after-inventories, this function
+// will generate the matrix that can be used to
+// transition from one to the other (REW_TradePositions).
+struct REW_TradePositions REW_createTradePositions(u16* inventoriesBefore, u16* inventoriesAfter) {
+  struct REW_TradePositions tradePositions = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+  // TODO
+ 
+  return tradePositions;
+}
+
+// Used when two units are trading.
+// Transitions two inventories from before to after or vice versa
+// depending on direction. The resulting inventories are returned
+// via the resultInventory argument (call-by-reference).
+void REW_tradeReorderInventories(u16* inventories, u16* resultInventories, struct REW_TradePositions tradePositions, bool direction) {
+  // TODO
+  
+}
+
 // Undo or redo a reordering of a unit's inventory.
 // bool undo is true if undoing the reorder, false if redoing the reorder.
 void REW_doInventoryReorder(struct REW_RewindEntry* entry, bool undo) {
@@ -417,6 +437,16 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
       }
     }
   }
+}
+
+// TODO
+void REW_undoTrade(struct REW_RewindEntry* entry) {
+  
+}
+
+// TODO
+void REW_redoTrade(struct REW_RewindEntry* entry) {
+  
 }
 
 // Track when a unit equips a different item.
@@ -823,6 +853,59 @@ void REW_conseqSupplyTrackInventoryChanges(struct Unit* unit, u16* snapshotPtr) 
     unitSupplyExchange->itemsBefore[i] = snapshotPtr[i];
     unitSupplyExchange->itemsAfter[i] = unit->items[i];
   }
+  
+  // Align rewindEntry.
+  REW_alignEntry();
+}
+
+// Take a snapshot of two units' inventories before they trade.
+// This will allow us to track how their inventories change after they've traded.
+void REW_conseqTradeWriteSnapshot(struct Unit* actor, struct Unit* target, u16* snapshotPtr) {
+  int i;
+  
+  // Take the snapshot.
+  // Copy actor's inventory.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++)
+    snapshotPtr[i] = actor->items[i];
+  
+  // Copy target's inventory.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++)
+    snapshotPtr[i + UNIT_ITEM_COUNT] = target->items[i];
+}
+
+// TODO
+void REW_conseqTradeTrackChanges(struct Unit* actor, struct Unit* target, u16* snapshotPtr) {
+  struct REW_RewindEntry* entry;
+  struct REW_Trade* trade;
+  bool didInventoriesChange = false;
+  int i;
+  
+  // If snapshot and current inventories are the same, return.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++) {
+    if (actor->items[i] != snapshotPtr[i] ||
+        target->items[i] != snapshotPtr[i + UNIT_ITEM_COUNT]) {
+      didInventoriesChange = true;
+      break;
+    }
+  }
+  if (!didInventoriesChange)
+    return;
+  
+  // Create new RewindEntry for REW_CONSEQ_TRADE.
+  entry = REW_mallocNewRewindEntry(REW_CONSEQ_TRADE_SIZE);
+  if (entry == NULL)
+    return;
+  entry->diffType = REW_CONSEQ_TRADE;
+  trade = (struct REW_Trade*)entry->data;
+  
+  // Track units' X and Y.
+  trade->xActor = actor->xPos;
+  trade->yActor = actor->yPos;
+  trade->xTarget = target->xPos;
+  trade->yTarget = target->yPos;
+  
+  // Track inventory positions.
+  // TODO
   
   // Align rewindEntry.
   REW_alignEntry();

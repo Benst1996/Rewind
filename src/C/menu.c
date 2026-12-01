@@ -472,19 +472,25 @@ void REW_handleInput(struct REW_ProcState* proc) {
     
     PlaySoundEffect(SONG_SE_SYS_WINDOW_CANSEL1);
     
-    while (REW_isRedoAvailable(proc->curSequence)) {
-      
-      // Set next sequence as current sequence.
-      proc->curSequence = REW_nextSequence(proc->curSequence);
-      
-      // Redo this sequence.
-      REW_redo(proc->curSequence);
-    }
+    // If no redo is available, we don't need to
+    // redo any partial actions taken.
+    if (REW_isRedoAvailable(proc->curSequence)) {
     
-    // If any partial actions had been taken
-    // redo that sequence too.
-    if (!REW_isSequenceEmpty(REW_curSequence))
-      REW_redo(REW_curSequence);
+      while (REW_isRedoAvailable(proc->curSequence)) {
+        
+        // Set next sequence as current sequence.
+        proc->curSequence = REW_nextSequence(proc->curSequence);
+        
+        // Redo this sequence.
+        REW_redo(proc->curSequence);
+      }
+      
+      // If any partial actions had been taken
+      // redo that sequence too.
+      if (!REW_isSequenceEmpty(REW_curSequence))
+        REW_redo(REW_curSequence);
+    
+    }
     
     // Refresh units.
     RefreshEntityBmMaps();

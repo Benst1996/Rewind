@@ -215,6 +215,7 @@ REW_hookSupplyTrackInventories:
 push  {r4, r14}
 mov   r4, r0
 
+@ Track inventory changes.
 ldr   r0, [r4, #0x2C]     @ Unit*.
 mov   r1, r4
 add   r1, #0x5E           @ Pointer to inventory snapshot.
@@ -227,4 +228,70 @@ ldrb  r1, [r0]
 
 @ Return.
 ldr   r3, =0x809EA85
+bx    r3
+
+
+@ For trading, Take a snapshot of each units'
+@ inventory before they trade.
+@ We allocate an additional 0x14 bytes 
+@ to the TradeMenuProc procState
+@ to temporarily store this snapshot.
+@
+@ Registers:
+@   r2: TradeMenuProc* procState.
+@   r4: Unit* target.
+@   r6: Unit* actor.
+@
+@ Hooked at 0x2DD7C, StartTradeMenu.
+.global REW_hookTradeTakeSnapshot
+REW_hookTradeTakeSnapshot:
+
+@ Take snapshot of units' inventories.
+push  {r2}
+mov   r0, r6      @ actor.
+mov   r1, r4      @ target.
+add   r2, #0x4E   @ snapshot.
+ldr   r3, =REW_conseqTradeWriteSnapshot
+bl    GOTO_R3
+
+@ Vanilla, overwritten by hook.
+pop   {r2}
+str   r6, [r2, #0x2C]
+str   r4, [r2, #0x30]
+mov   r1, r2
+add   r1, #0x40
+
+@ Return.
+ldr   r3, =0x802DD85
+bx    r3
+
+
+@ Compare trading units' inventories to prior snapshot
+@ and track the differences.
+@
+@ Registers:
+@   r0: TradeMenuProc* procState.
+@       actor* in procState + 0x2C.
+@       target* in procState + 0x30.
+@
+@ Hooked at 0x2DB48, TradeMenu_ClearDisplay.
+.global REW_hookTradeTrackInventories
+REW_hookTradeTrackInventories:
+
+@ Track inventories' changes.
+push  {r14}
+mov   r2, r0
+add   r2, #0x4E         @ snapshot.
+ldr   r1, [r0, #0x30]   @ target.
+ldr   r0, [r0, #0x2C]   @ actor.
+ldr   r3, =REW_conseqTradeTrackChanges
+bl    GOTO_R3
+
+@ Vanilla, overwritten by hook.
+mov   r0, #0x0
+ldr   r3, =EndFaceById
+bl    GOTO_R3
+
+@ Return.
+ldr   r3, =0x802DB51
 bx    r3

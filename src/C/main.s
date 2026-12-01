@@ -5122,7 +5122,7 @@ REW_conseqUnitMove:
 	cmp	r5, #0
 	beq	.L898
 	ldrb	r4, [r5]
-	cmp	r4, #75
+	cmp	r4, #76
 	beq	.L891
 	mov	r3, ip
 	ldrh	r4, [r5, #2]
@@ -5161,7 +5161,7 @@ REW_conseqUnitMove:
 	strh	r3, [r4, #2]
 	mov	r3, ip
 	strh	r3, [r7, #2]
-	movs	r3, #75
+	movs	r3, #76
 	strb	r3, [r4]
 	mov	r3, r10
 	strb	r0, [r4, #4]
@@ -5201,7 +5201,7 @@ REW_conseqUnitMove:
 	strh	r5, [r7, #6]
 	adds	r5, r5, #4
 	strh	r5, [r7, #2]
-	adds	r5, r5, #63
+	adds	r5, r5, #64
 	strb	r5, [r7, #4]
 	strb	r0, [r7, #8]
 	strb	r1, [r7, #9]
@@ -5268,7 +5268,7 @@ REW_cancelUnitMove:
 	cmp	r3, #0
 	beq	.L925
 	ldrb	r3, [r3]
-	cmp	r3, #75
+	cmp	r3, #76
 	beq	.L983
 	mov	r3, ip
 	movs	r1, r2
@@ -5586,6 +5586,41 @@ REW_reorderInventory:
 	.size	REW_reorderInventory, .-REW_reorderInventory
 	.align	1
 	.p2align 2,,3
+	.global	REW_createTradePositions
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_createTradePositions, %function
+REW_createTradePositions:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 8
+	@ frame_needed = 0, uses_anonymous_args = 0
+	@ link register save eliminated.
+	movs	r0, #0
+	sub	sp, sp, #8
+	add	sp, sp, #8
+	@ sp needed
+	bx	lr
+	.size	REW_createTradePositions, .-REW_createTradePositions
+	.align	1
+	.p2align 2,,3
+	.global	REW_tradeReorderInventories
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_tradeReorderInventories, %function
+REW_tradeReorderInventories:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 8
+	@ frame_needed = 0, uses_anonymous_args = 0
+	@ link register save eliminated.
+	sub	sp, sp, #8
+	add	sp, sp, #8
+	@ sp needed
+	bx	lr
+	.size	REW_tradeReorderInventories, .-REW_tradeReorderInventories
+	.align	1
+	.p2align 2,,3
 	.global	REW_doInventoryReorder
 	.syntax unified
 	.code	16
@@ -5603,13 +5638,13 @@ REW_doInventoryReorder:
 	sub	sp, sp, #16
 	lsrs	r2, r2, #29
 	cmp	r2, #4
-	bhi	.L1018
+	bhi	.L1020
 	movs	r2, #96
 	ands	r2, r0
 	cmp	r2, #96
-	beq	.L1018
+	beq	.L1020
 	movs	r3, #5
-	ldr	r2, .L1030
+	ldr	r2, .L1032
 	ldr	r1, [r2]
 	movs	r2, #4
 	ldrsb	r3, [r4, r3]
@@ -5617,13 +5652,13 @@ REW_doInventoryReorder:
 	ldr	r3, [r3, r1]
 	ldrsb	r2, [r4, r2]
 	ldrsb	r0, [r3, r2]
-	ldr	r3, .L1030+4
+	ldr	r3, .L1032+4
 	bl	.L5
 	subs	r5, r0, #0
-	beq	.L1018
+	beq	.L1020
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1018
+	beq	.L1020
 	ldrb	r2, [r4, #1]
 	mov	r4, sp
 	movs	r3, r6
@@ -5640,15 +5675,15 @@ REW_doInventoryReorder:
 	strh	r3, [r5, #36]
 	ldrh	r3, [r4, #8]
 	strh	r3, [r5, #38]
-.L1018:
+.L1020:
 	add	sp, sp, #16
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1031:
+.L1033:
 	.align	2
-.L1030:
+.L1032:
 	.word	gBmMapUnit
 	.word	GetUnit
 	.size	REW_doInventoryReorder, .-REW_doInventoryReorder
@@ -5664,7 +5699,7 @@ REW_undoItemObtainedUnit:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	movs	r3, #5
-	ldr	r2, .L1040
+	ldr	r2, .L1042
 	ldr	r1, [r2]
 	movs	r2, #4
 	push	{r4, lr}
@@ -5673,27 +5708,27 @@ REW_undoItemObtainedUnit:
 	ldr	r3, [r3, r1]
 	ldrsb	r2, [r0, r2]
 	ldrsb	r0, [r3, r2]
-	ldr	r3, .L1040+4
+	ldr	r3, .L1042+4
 	bl	.L5
 	subs	r4, r0, #0
-	beq	.L1032
+	beq	.L1034
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1032
-	ldr	r3, .L1040+8
+	beq	.L1034
+	ldr	r3, .L1042+8
 	bl	.L5
 	movs	r3, #0
 	lsls	r0, r0, #1
 	adds	r4, r4, r0
 	strh	r3, [r4, #28]
-.L1032:
+.L1034:
 	@ sp needed
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1041:
+.L1043:
 	.align	2
-.L1040:
+.L1042:
 	.word	gBmMapUnit
 	.word	GetUnit
 	.word	GetUnitItemCount
@@ -5714,15 +5749,15 @@ REW_undoItemRemovedSupply:
 	push	{r4, lr}
 	lsls	r0, r0, #24
 	orrs	r0, r3
-	ldr	r3, .L1043
+	ldr	r3, .L1045
 	@ sp needed
 	bl	.L5
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1044:
+.L1046:
 	.align	2
-.L1043:
+.L1045:
 	.word	AddItemToConvoy
 	.size	REW_undoItemRemovedSupply, .-REW_undoItemRemovedSupply
 	.align	1
@@ -5737,7 +5772,7 @@ REW_redoItemObtainedUnit:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	movs	r3, #5
-	ldr	r2, .L1052
+	ldr	r2, .L1054
 	ldr	r1, [r2]
 	movs	r2, #4
 	push	{r4, r5, r6, lr}
@@ -5747,30 +5782,30 @@ REW_redoItemObtainedUnit:
 	ldrsb	r2, [r0, r2]
 	movs	r5, r0
 	ldrsb	r0, [r3, r2]
-	ldr	r3, .L1052+4
+	ldr	r3, .L1054+4
 	bl	.L5
 	subs	r4, r0, #0
-	beq	.L1045
+	beq	.L1047
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1045
-	ldr	r3, .L1052+8
+	beq	.L1047
+	ldr	r3, .L1054+8
 	bl	.L5
 	cmp	r0, #4
-	bgt	.L1045
+	bgt	.L1047
 	adds	r0, r0, #12
 	ldrh	r3, [r5, #6]
 	lsls	r0, r0, #1
 	adds	r4, r4, r0
 	strh	r3, [r4, #6]
-.L1045:
+.L1047:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1053:
+.L1055:
 	.align	2
-.L1052:
+.L1054:
 	.word	gBmMapUnit
 	.word	GetUnit
 	.word	GetUnitItemCount
@@ -5827,17 +5862,47 @@ REW_redoItemObtainedSupply:
 	push	{r4, lr}
 	lsls	r0, r0, #24
 	orrs	r0, r3
-	ldr	r3, .L1057
+	ldr	r3, .L1059
 	@ sp needed
 	bl	.L5
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1058:
+.L1060:
 	.align	2
-.L1057:
+.L1059:
 	.word	AddItemToConvoy
 	.size	REW_redoItemObtainedSupply, .-REW_redoItemObtainedSupply
+	.align	1
+	.p2align 2,,3
+	.global	REW_undoTrade
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_undoTrade, %function
+REW_undoTrade:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 0
+	@ frame_needed = 0, uses_anonymous_args = 0
+	@ link register save eliminated.
+	@ sp needed
+	bx	lr
+	.size	REW_undoTrade, .-REW_undoTrade
+	.align	1
+	.p2align 2,,3
+	.global	REW_redoTrade
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_redoTrade, %function
+REW_redoTrade:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 0
+	@ frame_needed = 0, uses_anonymous_args = 0
+	@ link register save eliminated.
+	@ sp needed
+	bx	lr
+	.size	REW_redoTrade, .-REW_redoTrade
 	.align	1
 	.p2align 2,,3
 	.global	REW_conseqMoveItem
@@ -5857,7 +5922,7 @@ REW_conseqMoveItem:
 	push	{r5, r6, r7, lr}
 	sub	sp, sp, #60
 	movs	r5, r0
-	ldr	r4, .L1134
+	ldr	r4, .L1138
 	movs	r7, r1
 	movs	r6, r2
 	movs	r1, #0
@@ -5873,23 +5938,23 @@ REW_conseqMoveItem:
 	add	r0, sp, #40
 	bl	.L239
 	cmp	r5, #0
-	beq	.L1059
+	beq	.L1063
 	ldr	r3, [r5]
 	cmp	r3, #0
-	beq	.L1059
+	beq	.L1063
 	cmp	r6, #1
-	bne	.L1090
+	bne	.L1094
 	cmp	r7, #0
-	ble	.L1059
-.L1090:
+	ble	.L1063
+.L1094:
 	cmp	r6, #0
-	bne	.L1091
+	bne	.L1095
 	movs	r3, #1
 	cmp	r7, #3
-	ble	.L1128
+	ble	.L1132
 	lsls	r3, r3, #24
-	beq	.L1091
-.L1059:
+	beq	.L1095
+.L1063:
 	add	sp, sp, #60
 	@ sp needed
 	pop	{r4, r5, r6, r7}
@@ -5900,14 +5965,14 @@ REW_conseqMoveItem:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1091:
+.L1095:
 	movs	r0, #11
-	ldr	r3, .L1134+4
+	ldr	r3, .L1138+4
 	ldrsb	r0, [r5, r0]
 	bl	.L5
 	cmp	r5, r0
-	bne	.L1059
-	ldr	r3, .L1134+8
+	bne	.L1063
+	ldr	r3, .L1138+8
 	movs	r0, r5
 	bl	.L5
 	movs	r3, #16
@@ -5923,7 +5988,7 @@ REW_conseqMoveItem:
 	lsls	r3, r3, #24
 	lsrs	r3, r3, #24
 	mov	r9, r3
-	ldr	r3, .L1134+12
+	ldr	r3, .L1138+12
 	ldr	r3, [r3]
 	mov	fp, r3
 	adds	r4, r3, #4
@@ -5934,38 +5999,38 @@ REW_conseqMoveItem:
 	str	r3, [sp]
 	add	r0, r0, r10
 	cmp	r3, #0
-	bne	.LCB6420
-	b	.L1129	@long jump
-.LCB6420:
+	bne	.LCB6492
+	b	.L1133	@long jump
+.LCB6492:
 	movs	r1, r2
 	ldrh	r3, [r4, #2]
 	ands	r1, r3
 	tst	r2, r3
-	beq	.L1067
-.L1130:
+	beq	.L1071
+.L1134:
 	adds	r3, r3, #4
 	subs	r3, r3, r1
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1067:
+.L1071:
 	adds	r3, r4, r3
 	cmp	r0, r3
-	bls	.L1126
+	bls	.L1130
 	cmp	r3, #0
-	beq	.L1126
+	beq	.L1130
 	movs	r4, r3
 	movs	r1, r2
 	ldrh	r3, [r4, #2]
 	ands	r1, r3
 	tst	r2, r3
-	beq	.L1067
-	b	.L1130
-.L1128:
+	beq	.L1071
+	b	.L1134
+.L1132:
 	movs	r3, #0
 	lsls	r3, r3, #24
-	bne	.L1059
-	b	.L1091
-.L1126:
+	bne	.L1063
+	b	.L1095
+.L1130:
 	movs	r3, r6
 	movs	r1, r4
 	mov	r6, r9
@@ -5973,39 +6038,39 @@ REW_conseqMoveItem:
 	mov	r9, r3
 	mov	r8, r5
 	mov	r5, fp
-	b	.L1083
-.L1070:
+	b	.L1087
+.L1074:
 	cmp	r3, #69
-	bne	.L1072
+	bne	.L1076
 	movs	r3, #4
 	ldrsb	r3, [r1, r3]
 	cmp	r3, r4
-	beq	.L1131
-.L1071:
+	beq	.L1135
+.L1075:
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r1, r0, #0
-	beq	.L1072
-.L1083:
+	beq	.L1076
+.L1087:
 	ldrb	r3, [r1]
-	cmp	r3, #75
-	bne	.L1070
+	cmp	r3, #76
+	bne	.L1074
 	movs	r3, #6
 	ldrsb	r3, [r1, r3]
 	cmp	r3, r4
-	bne	.L1071
+	bne	.L1075
 	movs	r3, #7
 	ldrsb	r3, [r1, r3]
 	cmp	r3, r6
-	bne	.L1071
+	bne	.L1075
 	ldrb	r4, [r1, #4]
 	ldrb	r6, [r1, #5]
-	b	.L1071
-.L1131:
+	b	.L1075
+.L1135:
 	movs	r3, #5
 	ldrsb	r3, [r1, r3]
 	cmp	r3, r6
-	bne	.L1071
+	bne	.L1075
 	movs	r3, r7
 	mov	r5, r8
 	mov	r6, r9
@@ -6015,36 +6080,36 @@ REW_conseqMoveItem:
 	movs	r4, r1
 	ldrh	r3, [r3, #6]
 	cmp	r6, #1
-	bne	.LCB6515
-	b	.L1132	@long jump
-.LCB6515:
+	bne	.LCB6587
+	b	.L1136	@long jump
+.LCB6587:
 	ldr	r0, [sp, #12]
 	subs	r0, r0, #1
 	lsls	r2, r0, #1
 	add	r1, sp, #16
 	strh	r3, [r1, r2]
 	cmp	r0, #0
-	bgt	.LCB6522
-	b	.L1127	@long jump
-.LCB6522:
+	bgt	.LCB6594
+	b	.L1131	@long jump
+.LCB6594:
 	adds	r5, r5, #30
 	movs	r2, r5
 	movs	r3, #0
 	add	r1, sp, #16
-.L1082:
+.L1086:
 	cmp	r7, r3
-	bge	.LCB6530
-	b	.L1080	@long jump
-.LCB6530:
+	bge	.LCB6602
+	b	.L1084	@long jump
+.LCB6602:
 	ldrh	r6, [r2, #2]
-.L1081:
+.L1085:
 	adds	r3, r3, #1
 	strh	r6, [r1]
 	adds	r2, r2, #2
 	adds	r1, r1, #2
 	cmp	r0, r3
-	bgt	.L1082
-.L1079:
+	bgt	.L1086
+.L1083:
 	movs	r3, #1
 	movs	r0, r5
 	ldrb	r2, [r4, #1]
@@ -6054,25 +6119,25 @@ REW_conseqMoveItem:
 	add	r0, sp, #28
 	bl	REW_createReorderPositions
 	strb	r0, [r4, #1]
-	b	.L1059
-.L1072:
-	ldr	r3, .L1134+16
+	b	.L1063
+.L1076:
+	ldr	r3, .L1138+16
 	mov	fp, r5
 	mov	r6, r9
 	cmp	r10, r3
-	bne	.LCB6559
-	b	.L1059	@long jump
-.LCB6559:
+	bne	.LCB6631
+	b	.L1063	@long jump
+.LCB6631:
 	mov	r3, r10
-	ldr	r2, .L1134+20
+	ldr	r2, .L1138+20
 	adds	r3, r3, #6
 	lsls	r2, r2, #16
 	lsrs	r2, r2, #16
 	cmp	r3, r2
-	bgt	.L1065
+	bgt	.L1069
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1066:
+.L1070:
 	movs	r0, #6
 	mov	r1, fp
 	ldr	r4, [sp]
@@ -6086,7 +6151,7 @@ REW_conseqMoveItem:
 	strb	r0, [r4]
 	strb	r1, [r4, #5]
 	cmp	r6, #1
-	beq	.L1133
+	beq	.L1137
 	movs	r6, #24
 	ldr	r0, [sp, #12]
 	subs	r0, r0, #1
@@ -6111,12 +6176,12 @@ REW_conseqMoveItem:
 	lsls	r5, r5, #7
 	orrs	r0, r5
 	strb	r0, [r4, #1]
-.L1087:
-	ldr	r0, .L1134+16
+.L1091:
+	ldr	r0, .L1138+16
 	cmp	r3, r0
-	bne	.LCB6613
-	b	.L1059	@long jump
-.LCB6613:
+	bne	.LCB6685
+	b	.L1063	@long jump
+.LCB6685:
 	movs	r4, #3
 	ands	r4, r3
 	subs	r3, r3, r4
@@ -6126,29 +6191,29 @@ REW_conseqMoveItem:
 	cmp	r2, r3
 	adcs	r0, r0, r5
 	lsls	r3, r0, #24
-	bne	.LCB6627
-	b	.L1059	@long jump
-.LCB6627:
+	bne	.LCB6699
+	b	.L1063	@long jump
+.LCB6699:
 	cmp	r4, #0
-	bne	.LCB6632
-	b	.L1059	@long jump
-.LCB6632:
+	bne	.LCB6704
+	b	.L1063	@long jump
+.LCB6704:
 	mov	r1, r10
 	mov	r3, fp
 	adds	r1, r1, #10
 	subs	r1, r1, r4
 	strh	r1, [r3, #2]
-	b	.L1059
-.L1133:
+	b	.L1063
+.L1137:
 	strb	r6, [r4, #1]
 	cmp	r7, #1
-	ble	.L1087
+	ble	.L1091
 	movs	r0, #1
 	movs	r5, #8
 	orrs	r0, r5
 	strb	r0, [r4, #1]
 	cmp	r7, #2
-	beq	.L1087
+	beq	.L1091
 	movs	r5, #96
 	lsls	r0, r0, #24
 	lsrs	r0, r0, #24
@@ -6157,66 +6222,66 @@ REW_conseqMoveItem:
 	orrs	r0, r5
 	strb	r0, [r4, #1]
 	cmp	r7, #3
-	beq	.L1087
+	beq	.L1091
 	lsls	r5, r0, #24
 	movs	r0, #128
 	lsrs	r5, r5, #24
 	rsbs	r0, r0, #0
 	orrs	r0, r5
 	strb	r0, [r4, #1]
-	b	.L1087
-.L1129:
-	ldr	r2, .L1134+20
+	b	.L1091
+.L1133:
+	ldr	r2, .L1138+20
 	lsls	r2, r2, #16
 	lsrs	r2, r2, #16
 	cmp	r2, #5
-	ble	.L1065
+	ble	.L1069
 	movs	r1, #4
 	adds	r3, r3, #10
 	mov	r10, r1
 	str	r1, [sp]
-	b	.L1066
-.L1080:
+	b	.L1070
+.L1084:
 	ldrh	r6, [r2]
-	b	.L1081
-.L1065:
+	b	.L1085
+.L1069:
 	movs	r3, #1
 	mov	r2, fp
 	rsbs	r3, r3, #0
 	strh	r3, [r2, #2]
-	b	.L1059
-.L1132:
+	b	.L1063
+.L1136:
 	mov	r2, sp
 	strh	r3, [r2, #16]
 	ldr	r3, [sp, #12]
 	cmp	r3, #1
-	ble	.L1127
+	ble	.L1131
 	adds	r5, r5, #30
 	movs	r1, r5
 	movs	r3, #1
 	ldr	r6, [sp, #12]
 	add	r2, sp, #16
-.L1078:
+.L1082:
 	cmp	r7, r3
-	blt	.L1076
+	blt	.L1080
 	ldrh	r0, [r1]
-.L1077:
+.L1081:
 	adds	r3, r3, #1
 	strh	r0, [r2, #2]
 	adds	r1, r1, #2
 	adds	r2, r2, #2
 	cmp	r6, r3
-	bne	.L1078
-	b	.L1079
-.L1076:
+	bne	.L1082
+	b	.L1083
+.L1080:
 	ldrh	r0, [r1, #2]
-	b	.L1077
-.L1127:
+	b	.L1081
+.L1131:
 	adds	r5, r5, #30
-	b	.L1079
-.L1135:
+	b	.L1083
+.L1139:
 	.align	2
-.L1134:
+.L1138:
 	.word	memset
 	.word	GetUnit
 	.word	GetUnitItemCount
@@ -6241,13 +6306,13 @@ REW_conseqItemObtainedUnit:
 	movs	r6, r0
 	sub	sp, sp, #8
 	movs	r0, #0
-	ldr	r3, .L1156
+	ldr	r3, .L1160
 	movs	r5, r1
 	movs	r4, r2
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1154
-.L1136:
+	beq	.L1158
+.L1140:
 	add	sp, sp, #8
 	@ sp needed
 	pop	{r7}
@@ -6255,40 +6320,40 @@ REW_conseqItemObtainedUnit:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1154:
-	ldr	r3, .L1156+4
+.L1158:
+	ldr	r3, .L1160+4
 	bl	.L5
 	rsbs	r1, r4, #0
 	adcs	r4, r4, r1
 	rsbs	r3, r6, #0
 	adcs	r3, r3, r6
 	orrs	r3, r4
-	bne	.L1136
+	bne	.L1140
 	cmp	r0, #0
-	bne	.L1136
+	bne	.L1140
 	ldr	r3, [r6]
 	cmp	r3, #0
-	beq	.L1136
+	beq	.L1140
 	movs	r3, #19
 	ldrsb	r3, [r6, r3]
 	cmp	r3, #0
-	beq	.L1136
-	ldr	r3, .L1156+8
+	beq	.L1140
+	ldr	r3, .L1160+8
 	ldr	r0, [r3]
-	ldr	r3, .L1156+12
+	ldr	r3, .L1160+12
 	ldrh	r4, [r0, #2]
 	mov	r8, r3
 	cmp	r4, r3
-	beq	.L1136
-	ldr	r2, .L1156+16
+	beq	.L1140
+	ldr	r2, .L1160+16
 	lsls	r2, r2, #16
 	lsrs	r3, r2, #16
 	movs	r2, r4
 	adds	r2, r2, #8
 	cmp	r2, r3
-	bgt	.L1155
+	bgt	.L1159
 	cmp	r4, #0
-	beq	.L1141
+	beq	.L1145
 	movs	r7, #8
 	adds	r1, r0, r4
 	lsls	r2, r2, #16
@@ -6301,7 +6366,7 @@ REW_conseqItemObtainedUnit:
 	strh	r5, [r1, #6]
 	strh	r6, [r1, #4]
 	cmp	r2, r8
-	beq	.L1136
+	beq	.L1140
 	movs	r5, #3
 	ands	r5, r2
 	subs	r2, r2, r5
@@ -6311,14 +6376,14 @@ REW_conseqItemObtainedUnit:
 	cmp	r3, r2
 	adcs	r1, r1, r6
 	lsls	r3, r1, #24
-	beq	.L1136
+	beq	.L1140
 	cmp	r5, #0
-	beq	.L1136
+	beq	.L1140
 	adds	r4, r4, #12
 	subs	r3, r4, r5
 	strh	r3, [r0, #2]
-	b	.L1136
-.L1141:
+	b	.L1140
+.L1145:
 	movs	r2, #8
 	strh	r2, [r0, #6]
 	adds	r2, r2, #4
@@ -6328,15 +6393,15 @@ REW_conseqItemObtainedUnit:
 	ldrh	r2, [r6, #16]
 	strh	r5, [r0, #10]
 	strh	r2, [r0, #8]
-	b	.L1136
-.L1155:
+	b	.L1140
+.L1159:
 	movs	r3, #1
 	rsbs	r3, r3, #0
 	strh	r3, [r0, #2]
-	b	.L1136
-.L1157:
+	b	.L1140
+.L1161:
 	.align	2
-.L1156:
+.L1160:
 	.word	PrepAtMenuExists
 	.word	WM_Exists
 	.word	REW_curSequence
@@ -6359,49 +6424,49 @@ REW_conseqItemRemovedUnit:
 	movs	r5, r0
 	push	{lr}
 	movs	r0, #0
-	ldr	r3, .L1175
+	ldr	r3, .L1179
 	movs	r4, r1
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1173
-.L1158:
+	beq	.L1177
+.L1162:
 	@ sp needed
 	pop	{r7}
 	mov	r8, r7
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1173:
-	ldr	r3, .L1175+4
+.L1177:
+	ldr	r3, .L1179+4
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1158
+	bne	.L1162
 	cmp	r5, #0
-	beq	.L1158
+	beq	.L1162
 	ldr	r3, [r5]
 	cmp	r3, #0
-	beq	.L1158
+	beq	.L1162
 	movs	r0, r5
-	ldr	r3, .L1175+8
+	ldr	r3, .L1179+8
 	bl	.L5
 	cmp	r0, #0
-	ble	.L1158
-	ldr	r3, .L1175+12
+	ble	.L1162
+	ldr	r3, .L1179+12
 	ldr	r6, [r3]
-	ldr	r3, .L1175+16
+	ldr	r3, .L1179+16
 	ldrh	r7, [r6, #2]
 	mov	r8, r3
 	cmp	r7, r3
-	beq	.L1158
-	ldr	r2, .L1175+20
+	beq	.L1162
+	ldr	r2, .L1179+20
 	lsls	r2, r2, #16
 	lsrs	r3, r2, #16
 	movs	r2, r7
 	adds	r2, r2, #8
 	cmp	r2, r3
-	bgt	.L1174
+	bgt	.L1178
 	cmp	r7, #0
-	beq	.L1163
+	beq	.L1167
 	movs	r1, #8
 	adds	r0, r6, r7
 	lsls	r2, r2, #16
@@ -6418,7 +6483,7 @@ REW_conseqItemRemovedUnit:
 	ldrh	r4, [r4, #6]
 	strh	r4, [r0, #6]
 	cmp	r2, r8
-	beq	.L1158
+	beq	.L1162
 	movs	r0, #3
 	ands	r0, r2
 	subs	r2, r2, r0
@@ -6428,14 +6493,14 @@ REW_conseqItemRemovedUnit:
 	cmp	r3, r2
 	adcs	r1, r1, r4
 	lsls	r3, r1, #24
-	beq	.L1158
+	beq	.L1162
 	cmp	r0, #0
-	beq	.L1158
+	beq	.L1162
 	adds	r7, r7, #12
 	subs	r3, r7, r0
 	strh	r3, [r6, #2]
-	b	.L1158
-.L1163:
+	b	.L1162
+.L1167:
 	movs	r2, #8
 	strh	r2, [r6, #6]
 	adds	r2, r2, #4
@@ -6449,15 +6514,15 @@ REW_conseqItemRemovedUnit:
 	adds	r1, r5, r1
 	ldrh	r2, [r1, #6]
 	strh	r2, [r6, #10]
-	b	.L1158
-.L1174:
+	b	.L1162
+.L1178:
 	movs	r3, #1
 	rsbs	r3, r3, #0
 	strh	r3, [r6, #2]
-	b	.L1158
-.L1176:
+	b	.L1162
+.L1180:
 	.align	2
-.L1175:
+.L1179:
 	.word	PrepAtMenuExists
 	.word	WM_Exists
 	.word	GetUnitItemCount
@@ -6478,44 +6543,44 @@ REW_conseqItemObtainedSupply:
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
 	subs	r4, r0, #0
-	blt	.L1177
+	blt	.L1181
 	movs	r0, #0
-	ldr	r3, .L1192
+	ldr	r3, .L1196
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1190
-.L1177:
+	beq	.L1194
+.L1181:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1190:
-	ldr	r3, .L1192+4
+.L1194:
+	ldr	r3, .L1196+4
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1177
-	ldr	r0, .L1192+8
-	ldr	r3, .L1192+12
+	bne	.L1181
+	ldr	r0, .L1196+8
+	ldr	r3, .L1196+12
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1177
-	ldr	r3, .L1192+16
+	bne	.L1181
+	ldr	r3, .L1196+16
 	ldr	r0, [r3]
-	ldr	r2, .L1192+20
+	ldr	r2, .L1196+20
 	ldrh	r3, [r0, #2]
 	cmp	r3, r2
-	beq	.L1177
-	ldr	r2, .L1192+24
+	beq	.L1181
+	ldr	r2, .L1196+24
 	adds	r1, r3, #6
 	lsls	r2, r2, #16
 	lsrs	r2, r2, #16
 	cmp	r1, r2
-	bgt	.L1191
+	bgt	.L1195
 	cmp	r3, #0
-	beq	.L1183
+	beq	.L1187
 	lsls	r1, r1, #16
 	lsrs	r1, r1, #16
-.L1182:
+.L1186:
 	movs	r5, #6
 	adds	r3, r0, r3
 	strh	r5, [r3, #2]
@@ -6523,10 +6588,10 @@ REW_conseqItemObtainedSupply:
 	movs	r1, #72
 	strh	r4, [r3, #4]
 	strb	r1, [r3]
-	ldr	r1, .L1192+20
+	ldr	r1, .L1196+20
 	ldrh	r3, [r0, #2]
 	cmp	r3, r1
-	beq	.L1177
+	beq	.L1181
 	movs	r4, #3
 	ands	r4, r3
 	subs	r5, r3, r4
@@ -6536,25 +6601,25 @@ REW_conseqItemObtainedSupply:
 	cmp	r2, r5
 	adcs	r1, r1, r6
 	lsls	r2, r1, #24
-	beq	.L1177
+	beq	.L1181
 	cmp	r4, #0
-	beq	.L1177
+	beq	.L1181
 	adds	r3, r3, #4
 	subs	r3, r3, r4
 	strh	r3, [r0, #2]
-	b	.L1177
-.L1183:
+	b	.L1181
+.L1187:
 	movs	r1, #10
 	movs	r3, #4
-	b	.L1182
-.L1191:
+	b	.L1186
+.L1195:
 	movs	r3, #1
 	rsbs	r3, r3, #0
 	strh	r3, [r0, #2]
-	b	.L1177
-.L1193:
+	b	.L1181
+.L1197:
 	.align	2
-.L1192:
+.L1196:
 	.word	PrepAtMenuExists
 	.word	WM_Exists
 	.word	ProcScr_BmSupplyScreen
@@ -6576,44 +6641,44 @@ REW_conseqItemRemovedSupply:
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
 	subs	r4, r0, #0
-	blt	.L1194
+	blt	.L1198
 	movs	r0, #0
-	ldr	r3, .L1209
+	ldr	r3, .L1213
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1207
-.L1194:
+	beq	.L1211
+.L1198:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1207:
-	ldr	r3, .L1209+4
+.L1211:
+	ldr	r3, .L1213+4
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1194
-	ldr	r0, .L1209+8
-	ldr	r3, .L1209+12
+	bne	.L1198
+	ldr	r0, .L1213+8
+	ldr	r3, .L1213+12
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1194
-	ldr	r3, .L1209+16
+	bne	.L1198
+	ldr	r3, .L1213+16
 	ldr	r0, [r3]
-	ldr	r2, .L1209+20
+	ldr	r2, .L1213+20
 	ldrh	r3, [r0, #2]
 	cmp	r3, r2
-	beq	.L1194
-	ldr	r2, .L1209+24
+	beq	.L1198
+	ldr	r2, .L1213+24
 	adds	r1, r3, #6
 	lsls	r2, r2, #16
 	lsrs	r2, r2, #16
 	cmp	r1, r2
-	bgt	.L1208
+	bgt	.L1212
 	cmp	r3, #0
-	beq	.L1200
+	beq	.L1204
 	lsls	r1, r1, #16
 	lsrs	r1, r1, #16
-.L1199:
+.L1203:
 	movs	r5, #6
 	adds	r3, r0, r3
 	strh	r5, [r3, #2]
@@ -6621,10 +6686,10 @@ REW_conseqItemRemovedSupply:
 	movs	r1, #73
 	strh	r4, [r3, #4]
 	strb	r1, [r3]
-	ldr	r1, .L1209+20
+	ldr	r1, .L1213+20
 	ldrh	r3, [r0, #2]
 	cmp	r3, r1
-	beq	.L1194
+	beq	.L1198
 	movs	r4, #3
 	ands	r4, r3
 	subs	r5, r3, r4
@@ -6634,25 +6699,25 @@ REW_conseqItemRemovedSupply:
 	cmp	r2, r5
 	adcs	r1, r1, r6
 	lsls	r2, r1, #24
-	beq	.L1194
+	beq	.L1198
 	cmp	r4, #0
-	beq	.L1194
+	beq	.L1198
 	adds	r3, r3, #4
 	subs	r3, r3, r4
 	strh	r3, [r0, #2]
-	b	.L1194
-.L1200:
+	b	.L1198
+.L1204:
 	movs	r1, #10
 	movs	r3, #4
-	b	.L1199
-.L1208:
+	b	.L1203
+.L1212:
 	movs	r3, #1
 	rsbs	r3, r3, #0
 	strh	r3, [r0, #2]
-	b	.L1194
-.L1210:
+	b	.L1198
+.L1214:
 	.align	2
-.L1209:
+.L1213:
 	.word	PrepAtMenuExists
 	.word	WM_Exists
 	.word	ProcScr_BmSupplyScreen
@@ -6675,12 +6740,12 @@ REW_conseqSupplyWriteInventorySnapshot:
 	@ link register save eliminated.
 	movs	r3, #0
 	adds	r0, r0, #30
-.L1212:
+.L1216:
 	ldrh	r2, [r0, r3]
 	strh	r2, [r1, r3]
 	adds	r3, r3, #2
 	cmp	r3, #10
-	bne	.L1212
+	bne	.L1216
 	@ sp needed
 	bx	lr
 	.size	REW_conseqSupplyWriteInventorySnapshot, .-REW_conseqSupplyWriteInventorySnapshot
@@ -6701,12 +6766,12 @@ REW_conseqSupplyTrackInventoryChanges:
 	movs	r5, r0
 	push	{r7, lr}
 	movs	r0, #0
-	ldr	r3, .L1249
+	ldr	r3, .L1253
 	movs	r4, r1
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1244
-.L1214:
+	beq	.L1248
+.L1218:
 	@ sp needed
 	pop	{r6, r7}
 	mov	r9, r7
@@ -6714,30 +6779,30 @@ REW_conseqSupplyTrackInventoryChanges:
 	pop	{r3, r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1244:
-	ldr	r3, .L1249+4
+.L1248:
+	ldr	r3, .L1253+4
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1214
+	bne	.L1218
 	movs	r1, r5
 	movs	r3, #0
 	adds	r1, r1, #30
-.L1219:
+.L1223:
 	ldrh	r0, [r1, r3]
 	ldrh	r2, [r4, r3]
 	cmp	r0, r2
-	bne	.L1218
+	bne	.L1222
 	adds	r3, r3, #2
 	cmp	r3, #10
-	bne	.L1219
-	b	.L1214
-.L1218:
-	ldr	r3, .L1249+8
+	bne	.L1223
+	b	.L1218
+.L1222:
+	ldr	r3, .L1253+8
 	ldr	r6, [r3]
 	ldrh	r3, [r6, #2]
 	mov	r9, r3
 	cmp	r3, #0
-	beq	.L1245
+	beq	.L1249
 	mov	r3, r9
 	adds	r2, r6, r3
 	movs	r3, #3
@@ -6749,20 +6814,20 @@ REW_conseqSupplyTrackInventoryChanges:
 	mov	r0, ip
 	adds	r7, r6, #4
 	tst	r0, r3
-	beq	.L1220
-.L1246:
+	beq	.L1224
+.L1250:
 	mov	r0, r8
 	adds	r3, r3, #4
 	subs	r3, r3, r0
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1220:
+.L1224:
 	adds	r3, r7, r3
 	cmp	r3, r2
-	bcs	.L1221
-.L1247:
+	bcs	.L1225
+.L1251:
 	cmp	r3, #0
-	beq	.L1221
+	beq	.L1225
 	movs	r7, r3
 	mov	r0, ip
 	ldrh	r3, [r7, #2]
@@ -6770,46 +6835,46 @@ REW_conseqSupplyTrackInventoryChanges:
 	mov	r8, r0
 	mov	r0, ip
 	tst	r0, r3
-	bne	.L1246
+	bne	.L1250
 	adds	r3, r7, r3
 	cmp	r3, r2
-	bcc	.L1247
-.L1221:
+	bcc	.L1251
+.L1225:
 	ldrb	r3, [r7]
 	cmp	r3, #74
-	beq	.L1248
-	ldr	r3, .L1249+12
+	beq	.L1252
+	ldr	r3, .L1253+12
 	cmp	r9, r3
-	beq	.L1214
+	beq	.L1218
 	mov	r0, r9
-	ldr	r3, .L1249+16
+	ldr	r3, .L1253+16
 	adds	r0, r0, #26
 	mov	ip, r3
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
 	cmp	r3, r0
-	blt	.L1224
+	blt	.L1228
 	lsls	r5, r0, #16
 	lsrs	r5, r5, #16
-	b	.L1225
-.L1245:
-	ldr	r3, .L1249+16
+	b	.L1229
+.L1249:
+	ldr	r3, .L1253+16
 	mov	ip, r3
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
 	cmp	r3, #25
-	ble	.L1224
+	ble	.L1228
 	movs	r3, #4
 	movs	r5, #30
 	mov	r9, r3
 	adds	r2, r6, #4
-.L1225:
+.L1229:
 	movs	r3, #26
 	strh	r3, [r2, #2]
 	adds	r3, r3, #48
 	strh	r5, [r6, #2]
 	strb	r3, [r2]
-	ldr	r3, .L1249+20
+	ldr	r3, .L1253+20
 	ldr	r3, [r3]
 	ldrh	r3, [r3, #16]
 	adds	r0, r2, #6
@@ -6817,7 +6882,7 @@ REW_conseqSupplyTrackInventoryChanges:
 	mov	r8, r0
 	movs	r3, #0
 	adds	r2, r2, #16
-.L1227:
+.L1231:
 	mov	r0, r8
 	ldrh	r7, [r4, r3]
 	strh	r7, [r0, r3]
@@ -6825,12 +6890,12 @@ REW_conseqSupplyTrackInventoryChanges:
 	strh	r7, [r2, r3]
 	adds	r3, r3, #2
 	cmp	r3, #10
-	bne	.L1227
-	ldr	r3, .L1249+12
+	bne	.L1231
+	ldr	r3, .L1253+12
 	cmp	r5, r3
-	bne	.LCB7424
-	b	.L1214	@long jump
-.LCB7424:
+	bne	.LCB7496
+	b	.L1218	@long jump
+.LCB7496:
 	movs	r1, #3
 	mov	r3, ip
 	movs	r4, #0
@@ -6843,24 +6908,24 @@ REW_conseqSupplyTrackInventoryChanges:
 	cmp	r3, r5
 	adcs	r2, r2, r4
 	lsls	r3, r2, #24
-	bne	.LCB7441
-	b	.L1214	@long jump
-.LCB7441:
+	bne	.LCB7513
+	b	.L1218	@long jump
+.LCB7513:
 	cmp	r1, #0
-	bne	.LCB7446
-	b	.L1214	@long jump
-.LCB7446:
+	bne	.LCB7518
+	b	.L1218	@long jump
+.LCB7518:
 	mov	r0, r9
 	adds	r0, r0, #30
 	subs	r0, r0, r1
 	strh	r0, [r6, #2]
-	b	.L1214
-.L1224:
+	b	.L1218
+.L1228:
 	movs	r3, #1
 	rsbs	r3, r3, #0
 	strh	r3, [r6, #2]
-	b	.L1214
-.L1248:
+	b	.L1218
+.L1252:
 	ldrh	r3, [r5, #30]
 	strh	r3, [r7, #16]
 	ldrh	r3, [r5, #32]
@@ -6871,10 +6936,10 @@ REW_conseqSupplyTrackInventoryChanges:
 	strh	r3, [r7, #22]
 	ldrh	r3, [r5, #38]
 	strh	r3, [r7, #24]
-	b	.L1214
-.L1250:
+	b	.L1218
+.L1254:
 	.align	2
-.L1249:
+.L1253:
 	.word	PrepAtMenuExists
 	.word	WM_Exists
 	.word	REW_curSequence
@@ -6882,6 +6947,169 @@ REW_conseqSupplyTrackInventoryChanges:
 	.word	REW_curSequenceMaxSize
 	.word	gActiveUnit
 	.size	REW_conseqSupplyTrackInventoryChanges, .-REW_conseqSupplyTrackInventoryChanges
+	.align	1
+	.p2align 2,,3
+	.global	REW_conseqTradeWriteSnapshot
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_conseqTradeWriteSnapshot, %function
+REW_conseqTradeWriteSnapshot:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 0
+	@ frame_needed = 0, uses_anonymous_args = 0
+	movs	r3, #0
+	push	{r4, lr}
+	adds	r0, r0, #30
+.L1256:
+	ldrh	r4, [r0, r3]
+	strh	r4, [r2, r3]
+	adds	r3, r3, #2
+	cmp	r3, #10
+	bne	.L1256
+	movs	r3, #0
+	adds	r1, r1, #30
+	adds	r2, r2, #10
+.L1257:
+	ldrh	r0, [r1, r3]
+	strh	r0, [r2, r3]
+	adds	r3, r3, #2
+	cmp	r3, #10
+	bne	.L1257
+	@ sp needed
+	pop	{r4}
+	pop	{r0}
+	bx	r0
+	.size	REW_conseqTradeWriteSnapshot, .-REW_conseqTradeWriteSnapshot
+	.align	1
+	.p2align 2,,3
+	.global	REW_conseqTradeTrackChanges
+	.syntax unified
+	.code	16
+	.thumb_func
+	.type	REW_conseqTradeTrackChanges, %function
+REW_conseqTradeTrackChanges:
+	@ Function supports interworking.
+	@ args = 0, pretend = 0, frame = 0
+	@ frame_needed = 0, uses_anonymous_args = 0
+	push	{r4, r5, r6, r7, lr}
+	mov	lr, r9
+	mov	r7, r8
+	movs	r6, r2
+	movs	r3, #30
+	push	{r7, lr}
+	subs	r6, r6, #30
+	subs	r2, r2, #20
+.L1262:
+	ldrh	r5, [r0, r3]
+	ldrh	r4, [r6, r3]
+	cmp	r5, r4
+	bne	.L1261
+	ldrh	r5, [r1, r3]
+	ldrh	r4, [r2, r3]
+	cmp	r5, r4
+	bne	.L1261
+	adds	r3, r3, #2
+	cmp	r3, #40
+	bne	.L1262
+.L1260:
+	@ sp needed
+	pop	{r6, r7}
+	mov	r9, r7
+	mov	r8, r6
+	pop	{r4, r5, r6, r7}
+	pop	{r0}
+	bx	r0
+.L1261:
+	ldr	r3, .L1277
+	ldr	r5, [r3]
+	ldr	r3, .L1277+4
+	ldrh	r4, [r5, #2]
+	mov	r9, r3
+	cmp	r4, r3
+	beq	.L1260
+	movs	r2, r4
+	ldr	r3, .L1277+8
+	adds	r2, r2, #12
+	lsls	r3, r3, #16
+	lsrs	r3, r3, #16
+	cmp	r2, r3
+	bgt	.L1276
+	cmp	r4, #0
+	beq	.L1265
+	lsls	r2, r2, #16
+	lsrs	r7, r2, #16
+	adds	r2, r5, r4
+	mov	ip, r2
+	movs	r2, #12
+	mov	r6, ip
+	strh	r2, [r6, #2]
+	adds	r2, r2, #63
+	strh	r7, [r5, #2]
+	strb	r2, [r6]
+	ldrb	r2, [r0, #17]
+	lsls	r2, r2, #8
+	mov	r8, r2
+	mov	r6, r8
+	ldrb	r2, [r0, #16]
+	ldrb	r0, [r1, #16]
+	ldrb	r1, [r1, #17]
+	lsls	r0, r0, #16
+	orrs	r2, r6
+	lsls	r1, r1, #24
+	orrs	r2, r0
+	orrs	r2, r1
+	mov	r1, ip
+	str	r2, [r1, #4]
+	cmp	r7, r9
+	beq	.L1260
+	movs	r1, #3
+	ands	r1, r7
+	subs	r7, r7, r1
+	adds	r7, r7, #4
+	asrs	r2, r3, #31
+	lsrs	r0, r7, #31
+	cmp	r3, r7
+	adcs	r2, r2, r0
+	lsls	r3, r2, #24
+	beq	.L1260
+	cmp	r1, #0
+	beq	.L1260
+	adds	r4, r4, #16
+	subs	r4, r4, r1
+	strh	r4, [r5, #2]
+	b	.L1260
+.L1265:
+	movs	r3, #12
+	strh	r3, [r5, #6]
+	adds	r3, r3, #4
+	strh	r3, [r5, #2]
+	adds	r3, r3, #59
+	strb	r3, [r5, #4]
+	ldrb	r2, [r0, #17]
+	ldrb	r3, [r0, #16]
+	lsls	r2, r2, #8
+	ldrb	r0, [r1, #16]
+	orrs	r3, r2
+	ldrb	r2, [r1, #17]
+	lsls	r0, r0, #16
+	lsls	r2, r2, #24
+	orrs	r3, r0
+	orrs	r3, r2
+	str	r3, [r5, #8]
+	b	.L1260
+.L1276:
+	movs	r3, #1
+	rsbs	r3, r3, #0
+	strh	r3, [r5, #2]
+	b	.L1260
+.L1278:
+	.align	2
+.L1277:
+	.word	REW_curSequence
+	.word	65535
+	.word	REW_curSequenceMaxSize
+	.size	REW_conseqTradeTrackChanges, .-REW_conseqTradeTrackChanges
 	.align	1
 	.p2align 2,,3
 	.global	REW_removeItemFromSupply
@@ -6894,7 +7122,7 @@ REW_removeItemFromSupply:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
-	ldr	r3, .L1257
+	ldr	r3, .L1285
 	movs	r5, r0
 	bl	.L5
 	movs	r1, r0
@@ -6902,32 +7130,32 @@ REW_removeItemFromSupply:
 	movs	r4, r0
 	lsrs	r2, r2, #16
 	adds	r1, r1, #200
-	b	.L1254
-.L1252:
+	b	.L1282
+.L1280:
 	adds	r4, r4, #2
 	cmp	r1, r4
-	beq	.L1256
-.L1254:
+	beq	.L1284
+.L1282:
 	ldrh	r3, [r4]
 	cmp	r3, r2
-	bne	.L1252
+	bne	.L1280
 	movs	r0, r5
 	bl	REW_conseqItemRemovedSupply
 	movs	r3, #0
 	movs	r0, #0
 	strh	r3, [r4]
-.L1251:
+.L1279:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r1}
 	bx	r1
-.L1256:
+.L1284:
 	movs	r0, #1
 	rsbs	r0, r0, #0
-	b	.L1251
-.L1258:
+	b	.L1279
+.L1286:
 	.align	2
-.L1257:
+.L1285:
 	.word	GetConvoyItemArray
 	.size	REW_removeItemFromSupply, .-REW_removeItemFromSupply
 	.align	1
@@ -6942,41 +7170,41 @@ REW_refactorSupply:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
-	ldr	r3, .L1269
+	ldr	r3, .L1297
 	bl	.L5
 	movs	r4, r0
 	movs	r3, r0
 	movs	r1, #0
 	adds	r4, r4, #200
-.L1261:
+.L1289:
 	ldrh	r2, [r3]
 	cmp	r2, #0
-	beq	.L1260
+	beq	.L1288
 	lsls	r5, r1, #1
 	strh	r2, [r5, r0]
 	adds	r1, r1, #1
-.L1260:
+.L1288:
 	adds	r3, r3, #2
 	cmp	r3, r4
-	bne	.L1261
+	bne	.L1289
 	cmp	r1, #99
-	bgt	.L1259
+	bgt	.L1287
 	movs	r3, #0
 	lsls	r1, r1, #1
 	adds	r0, r0, r1
-.L1263:
+.L1291:
 	strh	r3, [r0]
 	adds	r0, r0, #2
 	cmp	r0, r4
-	bne	.L1263
-.L1259:
+	bne	.L1291
+.L1287:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1270:
+.L1298:
 	.align	2
-.L1269:
+.L1297:
 	.word	GetConvoyItemArray
 	.size	REW_refactorSupply, .-REW_refactorSupply
 	.align	1
@@ -6992,12 +7220,12 @@ REW_undoItemObtainedSupply:
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
 	ldrh	r4, [r0, #4]
-	ldr	r3, .L1281
+	ldr	r3, .L1309
 	movs	r0, r4
 	bl	.L5
 	adds	r0, r0, #1
-	beq	.L1271
-	ldr	r3, .L1281+4
+	beq	.L1299
+	ldr	r3, .L1309+4
 	bl	.L5
 	movs	r5, #128
 	movs	r1, r0
@@ -7007,29 +7235,29 @@ REW_undoItemObtainedSupply:
 	movs	r4, r0
 	lsrs	r2, r2, #16
 	adds	r1, r1, #200
-	b	.L1275
-.L1273:
+	b	.L1303
+.L1301:
 	adds	r4, r4, #2
 	cmp	r1, r4
-	beq	.L1274
-.L1275:
+	beq	.L1302
+.L1303:
 	ldrh	r3, [r4]
 	cmp	r3, r2
-	bne	.L1273
+	bne	.L1301
 	movs	r0, r5
 	bl	REW_conseqItemRemovedSupply
 	movs	r3, #0
 	strh	r3, [r4]
-.L1274:
+.L1302:
 	bl	REW_refactorSupply
-.L1271:
+.L1299:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1282:
+.L1310:
 	.align	2
-.L1281:
+.L1309:
 	.word	GetConvoyItemSlot
 	.word	GetConvoyItemArray
 	.size	REW_undoItemObtainedSupply, .-REW_undoItemObtainedSupply
@@ -7054,7 +7282,7 @@ REW_undoUnitSupplyExchange:
 	movs	r7, r0
 	movs	r2, #10
 	movs	r1, #0
-	ldr	r5, .L1326
+	ldr	r5, .L1354
 	add	r0, sp, #16
 	bl	.L6
 	movs	r2, #10
@@ -7062,7 +7290,7 @@ REW_undoUnitSupplyExchange:
 	add	r0, sp, #28
 	bl	.L6
 	movs	r3, #5
-	ldr	r2, .L1326+4
+	ldr	r2, .L1354+4
 	ldr	r1, [r2]
 	movs	r2, #4
 	ldrsb	r3, [r7, r3]
@@ -7070,13 +7298,13 @@ REW_undoUnitSupplyExchange:
 	ldrsb	r2, [r7, r2]
 	ldr	r3, [r3, r1]
 	ldrsb	r0, [r3, r2]
-	ldr	r3, .L1326+8
+	ldr	r3, .L1354+8
 	bl	.L5
 	subs	r2, r0, #0
-	beq	.L1283
+	beq	.L1311
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1283
+	beq	.L1311
 	movs	r1, #16
 	add	r6, sp, #16
 	mov	r8, r1
@@ -7086,7 +7314,7 @@ REW_undoUnitSupplyExchange:
 	adds	r3, r7, #6
 	adds	r2, r2, #30
 	add	r8, r8, r7
-.L1286:
+.L1314:
 	ldrh	r0, [r3]
 	ldrh	r7, [r3, #10]
 	adds	r3, r3, #2
@@ -7097,21 +7325,21 @@ REW_undoUnitSupplyExchange:
 	adds	r4, r4, #2
 	adds	r2, r2, #2
 	cmp	r3, r8
-	bne	.L1286
+	bne	.L1314
 	movs	r2, #10
 	mov	ip, r2
 	add	r3, sp, #28
 	add	r3, r3, ip
 	mov	r9, r3
 	add	r3, sp, #28
-.L1290:
+.L1318:
 	ldrh	r0, [r3]
 	cmp	r0, #0
-	bne	.L1321
-.L1287:
+	bne	.L1349
+.L1315:
 	adds	r3, r3, #2
 	cmp	r3, r9
-	bne	.L1290
+	bne	.L1318
 	movs	r2, #10
 	mov	ip, r2
 	add	r3, sp, #16
@@ -7122,41 +7350,41 @@ REW_undoUnitSupplyExchange:
 	movs	r3, #128
 	lsls	r3, r3, #24
 	mov	fp, r3
-	ldr	r3, .L1326+12
+	ldr	r3, .L1354+12
 	str	r3, [sp, #4]
-.L1295:
+.L1323:
 	ldrh	r7, [r6]
 	cmp	r7, #0
-	bne	.L1322
-.L1293:
+	bne	.L1350
+.L1321:
 	adds	r6, r6, #2
 	cmp	r6, r8
-	bne	.L1295
+	bne	.L1323
 	mov	r3, r10
 	cmp	r3, #0
-	bne	.L1323
-.L1296:
+	bne	.L1351
+.L1324:
 	movs	r3, #0
 	movs	r6, #128
 	str	r3, [sp, #12]
-	ldr	r1, .L1326+16
-	ldr	r2, .L1326+20
-	ldr	r3, .L1326+24
+	ldr	r1, .L1354+16
+	ldr	r2, .L1354+20
+	ldr	r3, .L1354+24
 	add	r0, sp, #12
 	bl	.L5
-	ldr	r3, .L1326+28
+	ldr	r3, .L1354+28
 	bl	.L5
-	ldr	r4, .L1326+32
+	ldr	r4, .L1354+32
 	lsls	r6, r6, #24
-.L1298:
+.L1326:
 	ldrh	r0, [r5]
 	cmp	r0, #0
-	bne	.L1324
-.L1297:
+	bne	.L1352
+.L1325:
 	adds	r5, r5, #2
 	cmp	r5, r9
-	bne	.L1298
-.L1283:
+	bne	.L1326
+.L1311:
 	add	sp, sp, #44
 	@ sp needed
 	pop	{r4, r5, r6, r7}
@@ -7167,7 +7395,7 @@ REW_undoUnitSupplyExchange:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1322:
+.L1350:
 	mov	r3, fp
 	orrs	r7, r3
 	ldr	r3, [sp, #4]
@@ -7177,41 +7405,41 @@ REW_undoUnitSupplyExchange:
 	movs	r4, r0
 	lsrs	r2, r2, #16
 	adds	r1, r1, #200
-	b	.L1294
-.L1292:
+	b	.L1322
+.L1320:
 	adds	r4, r4, #2
 	cmp	r1, r4
-	beq	.L1293
-.L1294:
+	beq	.L1321
+.L1322:
 	ldrh	r3, [r4]
 	cmp	r3, r2
-	bne	.L1292
+	bne	.L1320
 	movs	r0, r7
 	bl	REW_conseqItemRemovedSupply
 	movs	r3, #0
 	strh	r3, [r4]
 	adds	r3, r3, #1
 	mov	r10, r3
-	b	.L1293
-.L1324:
+	b	.L1321
+.L1352:
 	orrs	r0, r6
 	bl	.L239
-	b	.L1297
-.L1321:
+	b	.L1325
+.L1349:
 	add	r1, sp, #16
 	ldrh	r4, [r1]
 	movs	r2, #0
 	cmp	r4, r0
-	beq	.L1325
-.L1288:
+	beq	.L1353
+.L1316:
 	adds	r2, r2, #1
 	adds	r1, r1, #2
 	cmp	r2, #5
-	beq	.L1287
+	beq	.L1315
 	ldrh	r4, [r1]
 	cmp	r4, r0
-	bne	.L1288
-.L1325:
+	bne	.L1316
+.L1353:
 	movs	r4, #8
 	movs	r1, #0
 	add	r0, sp, #8
@@ -7219,13 +7447,13 @@ REW_undoUnitSupplyExchange:
 	adds	r0, r0, r4
 	strh	r1, [r3]
 	strh	r1, [r0, r2]
-	b	.L1287
-.L1323:
+	b	.L1315
+.L1351:
 	bl	REW_refactorSupply
-	b	.L1296
-.L1327:
+	b	.L1324
+.L1355:
 	.align	2
-.L1326:
+.L1354:
 	.word	memset
 	.word	gBmMapUnit
 	.word	GetUnit
@@ -7257,7 +7485,7 @@ REW_redoUnitSupplyExchange:
 	movs	r7, r0
 	movs	r2, #10
 	movs	r1, #0
-	ldr	r5, .L1371
+	ldr	r5, .L1399
 	add	r0, sp, #8
 	bl	.L6
 	movs	r2, #10
@@ -7265,7 +7493,7 @@ REW_redoUnitSupplyExchange:
 	add	r0, sp, #20
 	bl	.L6
 	movs	r3, #5
-	ldr	r2, .L1371+4
+	ldr	r2, .L1399+4
 	ldr	r1, [r2]
 	movs	r2, #4
 	ldrsb	r3, [r7, r3]
@@ -7273,13 +7501,13 @@ REW_redoUnitSupplyExchange:
 	ldrsb	r2, [r7, r2]
 	ldr	r3, [r3, r1]
 	ldrsb	r0, [r3, r2]
-	ldr	r3, .L1371+8
+	ldr	r3, .L1399+8
 	bl	.L5
 	subs	r2, r0, #0
-	beq	.L1328
+	beq	.L1356
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1328
+	beq	.L1356
 	add	r5, sp, #8
 	add	r6, sp, #20
 	movs	r4, r6
@@ -7287,7 +7515,7 @@ REW_redoUnitSupplyExchange:
 	adds	r3, r7, #6
 	adds	r2, r2, #30
 	adds	r7, r7, #16
-.L1331:
+.L1359:
 	ldrh	r0, [r3]
 	strh	r0, [r1]
 	ldrh	r0, [r3, #10]
@@ -7298,63 +7526,63 @@ REW_redoUnitSupplyExchange:
 	adds	r4, r4, #2
 	adds	r2, r2, #2
 	cmp	r3, r7
-	bne	.L1331
+	bne	.L1359
 	movs	r2, #10
 	mov	ip, r2
 	add	r3, sp, #20
 	add	r3, r3, ip
 	mov	r8, r3
 	add	r3, sp, #20
-.L1335:
+.L1363:
 	ldrh	r0, [r3]
 	cmp	r0, #0
-	bne	.L1366
-.L1332:
+	bne	.L1394
+.L1360:
 	adds	r3, r3, #2
 	cmp	r3, r8
-	bne	.L1335
+	bne	.L1363
 	movs	r3, #0
 	mov	r9, r3
 	movs	r3, #128
 	lsls	r3, r3, #24
 	mov	fp, r3
-	ldr	r3, .L1371+12
+	ldr	r3, .L1399+12
 	mov	r10, r3
-.L1340:
+.L1368:
 	ldrh	r7, [r6]
 	cmp	r7, #0
-	bne	.L1367
-.L1338:
+	bne	.L1395
+.L1366:
 	adds	r6, r6, #2
 	cmp	r6, r8
-	bne	.L1340
+	bne	.L1368
 	mov	r3, r9
 	cmp	r3, #0
-	bne	.L1368
-.L1341:
+	bne	.L1396
+.L1369:
 	movs	r3, #0
 	movs	r7, #128
 	str	r3, [sp, #4]
-	ldr	r1, .L1371+16
-	ldr	r2, .L1371+20
-	ldr	r3, .L1371+24
+	ldr	r1, .L1399+16
+	ldr	r2, .L1399+20
+	ldr	r3, .L1399+24
 	add	r0, sp, #4
 	bl	.L5
-	ldr	r3, .L1371+28
+	ldr	r3, .L1399+28
 	bl	.L5
 	add	r4, sp, #8
-	ldr	r6, .L1371+32
+	ldr	r6, .L1399+32
 	adds	r4, r4, #10
 	lsls	r7, r7, #24
-.L1343:
+.L1371:
 	ldrh	r0, [r5]
 	cmp	r0, #0
-	bne	.L1369
-.L1342:
+	bne	.L1397
+.L1370:
 	adds	r5, r5, #2
 	cmp	r4, r5
-	bne	.L1343
-.L1328:
+	bne	.L1371
+.L1356:
 	add	sp, sp, #36
 	@ sp needed
 	pop	{r4, r5, r6, r7}
@@ -7365,7 +7593,7 @@ REW_redoUnitSupplyExchange:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1367:
+.L1395:
 	mov	r3, fp
 	orrs	r7, r3
 	bl	.L8
@@ -7374,41 +7602,41 @@ REW_redoUnitSupplyExchange:
 	movs	r4, r0
 	lsrs	r2, r2, #16
 	adds	r1, r1, #200
-	b	.L1339
-.L1337:
+	b	.L1367
+.L1365:
 	adds	r4, r4, #2
 	cmp	r1, r4
-	beq	.L1338
-.L1339:
+	beq	.L1366
+.L1367:
 	ldrh	r3, [r4]
 	cmp	r3, r2
-	bne	.L1337
+	bne	.L1365
 	movs	r0, r7
 	bl	REW_conseqItemRemovedSupply
 	movs	r3, #0
 	strh	r3, [r4]
 	adds	r3, r3, #1
 	mov	r9, r3
-	b	.L1338
-.L1369:
+	b	.L1366
+.L1397:
 	orrs	r0, r7
 	bl	.L11
-	b	.L1342
-.L1366:
+	b	.L1370
+.L1394:
 	add	r1, sp, #8
 	ldrh	r4, [r1]
 	movs	r2, #0
 	cmp	r4, r0
-	beq	.L1370
-.L1333:
+	beq	.L1398
+.L1361:
 	adds	r2, r2, #1
 	adds	r1, r1, #2
 	cmp	r2, #5
-	beq	.L1332
+	beq	.L1360
 	ldrh	r4, [r1]
 	cmp	r4, r0
-	bne	.L1333
-.L1370:
+	bne	.L1361
+.L1398:
 	mov	r0, sp
 	movs	r4, #8
 	movs	r1, #0
@@ -7416,13 +7644,13 @@ REW_redoUnitSupplyExchange:
 	adds	r0, r0, r4
 	strh	r1, [r3]
 	strh	r1, [r0, r2]
-	b	.L1332
-.L1368:
+	b	.L1360
+.L1396:
 	bl	REW_refactorSupply
-	b	.L1341
-.L1372:
+	b	.L1369
+.L1400:
 	.align	2
-.L1371:
+.L1399:
 	.word	memset
 	.word	gBmMapUnit
 	.word	GetUnit
@@ -7446,12 +7674,12 @@ REW_redoItemRemovedSupply:
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, r5, r6, lr}
 	ldrh	r4, [r0, #4]
-	ldr	r3, .L1383
+	ldr	r3, .L1411
 	movs	r0, r4
 	bl	.L5
 	adds	r0, r0, #1
-	beq	.L1373
-	ldr	r3, .L1383+4
+	beq	.L1401
+	ldr	r3, .L1411+4
 	bl	.L5
 	movs	r5, #128
 	movs	r1, r0
@@ -7461,29 +7689,29 @@ REW_redoItemRemovedSupply:
 	movs	r4, r0
 	lsrs	r2, r2, #16
 	adds	r1, r1, #200
-	b	.L1377
-.L1375:
+	b	.L1405
+.L1403:
 	adds	r4, r4, #2
 	cmp	r1, r4
-	beq	.L1376
-.L1377:
+	beq	.L1404
+.L1405:
 	ldrh	r3, [r4]
 	cmp	r3, r2
-	bne	.L1375
+	bne	.L1403
 	movs	r0, r5
 	bl	REW_conseqItemRemovedSupply
 	movs	r3, #0
 	strh	r3, [r4]
-.L1376:
+.L1404:
 	bl	REW_refactorSupply
-.L1373:
+.L1401:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1384:
+.L1412:
 	.align	2
-.L1383:
+.L1411:
 	.word	GetConvoyItemSlot
 	.word	GetConvoyItemArray
 	.size	REW_redoItemRemovedSupply, .-REW_redoItemRemovedSupply
@@ -7498,16 +7726,16 @@ REW_findCurSequence:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1386
+	ldr	r3, .L1414
 	push	{r4, lr}
 	ldrh	r4, [r3, #12]
 	@ sp needed
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1386+4
+	ldr	r0, .L1414+4
 	lsls	r0, r0, #16
-	ldr	r3, .L1386+8
+	ldr	r3, .L1414+8
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
@@ -7516,9 +7744,9 @@ REW_findCurSequence:
 	pop	{r4}
 	pop	{r1}
 	bx	r1
-.L1387:
+.L1415:
 	.align	2
-.L1386:
+.L1414:
 	.word	gSaveBlockDecl
 	.word	EMS_CHUNK_REWIND_SEQ
 	.word	MS_FindSuspendSaveChunk
@@ -7534,36 +7762,36 @@ REW_clearCurSequence:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1389
+	ldr	r3, .L1417
 	push	{r4, r5, r6, lr}
 	ldr	r5, [r3]
 	@ sp needed
 	movs	r3, #0
 	strh	r3, [r5]
 	strh	r3, [r5, #2]
-	ldr	r3, .L1389+4
+	ldr	r3, .L1417+4
 	ldrh	r4, [r3, #12]
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1389+8
+	ldr	r0, .L1417+8
 	lsls	r0, r0, #16
-	ldr	r3, .L1389+12
+	ldr	r3, .L1417+12
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
 	ldrh	r1, [r0]
 	movs	r2, #4
 	movs	r0, r5
-	ldr	r3, .L1389+16
+	ldr	r3, .L1417+16
 	adds	r1, r4, r1
 	bl	.L5
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1390:
+.L1418:
 	.align	2
-.L1389:
+.L1417:
 	.word	REW_curSequence
 	.word	gSaveBlockDecl
 	.word	EMS_CHUNK_REWIND_SEQ
@@ -7581,16 +7809,16 @@ REW_findRewindBuf:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1392
+	ldr	r3, .L1420
 	push	{r4, lr}
 	ldrh	r4, [r3, #12]
 	@ sp needed
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1392+4
+	ldr	r0, .L1420+4
 	lsls	r0, r0, #16
-	ldr	r3, .L1392+8
+	ldr	r3, .L1420+8
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
@@ -7599,9 +7827,9 @@ REW_findRewindBuf:
 	pop	{r4}
 	pop	{r1}
 	bx	r1
-.L1393:
+.L1421:
 	.align	2
-.L1392:
+.L1420:
 	.word	gSaveBlockDecl
 	.word	EMS_CHUNK_REWIND_BUF
 	.word	MS_FindSuspendSaveChunk
@@ -7623,21 +7851,21 @@ REW_clearRewindBuf:
 	sub	sp, sp, #8
 	str	r2, [sp]
 	str	r3, [sp, #4]
-	ldr	r3, .L1395
+	ldr	r3, .L1423
 	ldrh	r4, [r3, #12]
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1395+4
+	ldr	r0, .L1423+4
 	lsls	r0, r0, #16
-	ldr	r3, .L1395+8
+	ldr	r3, .L1423+8
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
 	ldrh	r1, [r0]
 	movs	r2, #8
 	mov	r0, sp
-	ldr	r3, .L1395+12
+	ldr	r3, .L1423+12
 	adds	r1, r4, r1
 	bl	.L5
 	add	sp, sp, #8
@@ -7645,9 +7873,9 @@ REW_clearRewindBuf:
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1396:
+.L1424:
 	.align	2
-.L1395:
+.L1423:
 	.word	gSaveBlockDecl
 	.word	EMS_CHUNK_REWIND_BUF
 	.word	MS_FindSuspendSaveChunk
@@ -7665,30 +7893,30 @@ REW_cpPhaseChangeSave:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, lr}
-	ldr	r3, .L1399
+	ldr	r3, .L1427
 	movs	r4, r0
 	ldrb	r0, [r3, #15]
-	ldr	r3, .L1399+4
+	ldr	r3, .L1427+4
 	bl	.L5
 	cmp	r0, #0
-	ble	.L1398
+	ble	.L1426
 	movs	r2, #2
-	ldr	r3, .L1399+8
+	ldr	r3, .L1427+8
 	movs	r0, #3
 	strb	r2, [r3, #22]
-	ldr	r3, .L1399+12
+	ldr	r3, .L1427+12
 	bl	.L5
-.L1398:
+.L1426:
 	@ sp needed
 	movs	r0, r4
-	ldr	r3, .L1399+16
+	ldr	r3, .L1427+16
 	bl	.L5
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1400:
+.L1428:
 	.align	2
-.L1399:
+.L1427:
 	.word	gPlaySt
 	.word	GetPhaseAbleUnitCount
 	.word	gActionData
@@ -7707,7 +7935,7 @@ REW_loadActiveUnitMoveOrigin:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, lr}
-	ldr	r3, .L1402
+	ldr	r3, .L1430
 	sub	sp, sp, #8
 	add	r4, sp, #4
 	movs	r2, r1
@@ -7715,7 +7943,7 @@ REW_loadActiveUnitMoveOrigin:
 	movs	r1, r4
 	bl	.L5
 	movs	r2, #0
-	ldr	r3, .L1402+4
+	ldr	r3, .L1430+4
 	ldrsb	r2, [r4, r2]
 	strh	r2, [r3]
 	movs	r2, #1
@@ -7726,9 +7954,9 @@ REW_loadActiveUnitMoveOrigin:
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1403:
+.L1431:
 	.align	2
-.L1402:
+.L1430:
 	.word	ReadSramFast
 	.word	gActiveUnitMoveOrigin
 	.size	REW_loadActiveUnitMoveOrigin, .-REW_loadActiveUnitMoveOrigin
@@ -7746,7 +7974,7 @@ REW_saveActiveUnitMoveOrigin:
 	movs	r3, r0
 	push	{r4, lr}
 	movs	r2, r1
-	ldr	r1, .L1405
+	ldr	r1, .L1433
 	sub	sp, sp, #8
 	ldrh	r4, [r1]
 	add	r0, sp, #4
@@ -7754,16 +7982,16 @@ REW_saveActiveUnitMoveOrigin:
 	ldrh	r1, [r1, #2]
 	strb	r1, [r0, #1]
 	movs	r1, r3
-	ldr	r3, .L1405+4
+	ldr	r3, .L1433+4
 	bl	.L5
 	add	sp, sp, #8
 	@ sp needed
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1406:
+.L1434:
 	.align	2
-.L1405:
+.L1433:
 	.word	gActiveUnitMoveOrigin
 	.word	WriteAndVerifySramFast
 	.size	REW_saveActiveUnitMoveOrigin, .-REW_saveActiveUnitMoveOrigin
@@ -7778,20 +8006,20 @@ REW_loadCurSequence:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1408
+	ldr	r3, .L1436
 	push	{r4, lr}
 	movs	r2, r1
 	@ sp needed
 	ldr	r1, [r3]
-	ldr	r3, .L1408+4
+	ldr	r3, .L1436+4
 	ldr	r3, [r3]
 	bl	.L5
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1409:
+.L1437:
 	.align	2
-.L1408:
+.L1436:
 	.word	REW_curSequence
 	.word	ReadSramFast
 	.size	REW_loadCurSequence, .-REW_loadCurSequence
@@ -7808,26 +8036,26 @@ REW_saveCurSequence:
 	@ frame_needed = 0, uses_anonymous_args = 0
 	movs	r2, #8
 	push	{r4, lr}
-	ldr	r3, .L1412
+	ldr	r3, .L1440
 	ldrb	r3, [r3, #22]
 	bics	r3, r2
 	cmp	r3, #1
-	bne	.L1410
-	ldr	r3, .L1412+4
+	bne	.L1438
+	ldr	r3, .L1440+4
 	ldr	r3, [r3]
 	movs	r2, r1
 	movs	r1, r0
 	movs	r0, r3
-	ldr	r3, .L1412+8
+	ldr	r3, .L1440+8
 	bl	.L5
-.L1410:
+.L1438:
 	@ sp needed
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1413:
+.L1441:
 	.align	2
-.L1412:
+.L1440:
 	.word	gActionData
 	.word	REW_curSequence
 	.word	WriteAndVerifySramFast
@@ -7843,20 +8071,20 @@ REW_loadRewind:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1415
+	ldr	r3, .L1443
 	push	{r4, lr}
 	movs	r2, r1
 	@ sp needed
 	ldr	r1, [r3]
-	ldr	r3, .L1415+4
+	ldr	r3, .L1443+4
 	ldr	r3, [r3]
 	bl	.L5
 	pop	{r4}
 	pop	{r0}
 	bx	r0
-.L1416:
+.L1444:
 	.align	2
-.L1415:
+.L1443:
 	.word	REW_rewindBuffer
 	.word	ReadSramFast
 	.size	REW_loadRewind, .-REW_loadRewind
@@ -7876,29 +8104,29 @@ REW_saveRewind:
 	mov	r6, r8
 	mov	lr, r10
 	push	{r6, r7, lr}
-	ldr	r7, .L1441
+	ldr	r7, .L1469
 	ldr	r3, [r7]
 	movs	r6, r0
 	ldrh	r4, [r3]
-	ldr	r0, .L1441+4
+	ldr	r0, .L1469+4
 	movs	r2, r1
 	cmp	r4, r0
-	bne	.LCB8499
-	b	.L1438	@long jump
-.LCB8499:
+	bne	.LCB8757
+	b	.L1466	@long jump
+.LCB8757:
 	ldrh	r3, [r3, #2]
 	cmp	r3, #0
-	beq	.L1417
+	beq	.L1445
 	movs	r5, #8
-	ldr	r3, .L1441+8
+	ldr	r3, .L1469+8
 	ldrb	r3, [r3, #22]
 	bics	r3, r5
 	cmp	r3, #1
-	beq	.L1417
-	ldr	r3, .L1441+12
+	beq	.L1445
+	ldr	r3, .L1469+12
 	mov	r8, r3
 	ldr	r1, [r3]
-	ldr	r3, .L1441+16
+	ldr	r3, .L1469+16
 	movs	r0, r6
 	ldr	r3, [r3]
 	bl	.L5
@@ -7906,11 +8134,11 @@ REW_saveRewind:
 	ldr	r0, [r3]
 	ldr	r4, [r0]
 	cmp	r4, #0
-	beq	.L1439
-.L1420:
+	beq	.L1467
+.L1448:
 	movs	r3, r0
 	ldr	r2, [r7]
-	ldr	r1, .L1441+20
+	ldr	r1, .L1469+20
 	mov	r9, r2
 	ldrh	r2, [r2, #2]
 	ldr	r5, [r0, #4]
@@ -7922,37 +8150,37 @@ REW_saveRewind:
 	movs	r5, #0
 	lsrs	r1, r1, #16
 	cmp	r1, r2
-	bcs	.L1422
-.L1421:
+	bcs	.L1450
+.L1449:
 	ldrh	r2, [r3, #2]
 	subs	r4, r4, r2
 	adds	r5, r5, r2
 	cmp	r10, r3
-	beq	.L1440
+	beq	.L1468
 	adds	r3, r3, r2
 	mov	r2, ip
 	adds	r2, r4, r2
 	cmp	r2, r1
-	bls	.L1422
+	bls	.L1450
 	cmp	r3, #0
-	bne	.L1421
+	bne	.L1449
 	strh	r3, [r3]
 	.inst	0xdeff
-.L1422:
+.L1450:
 	movs	r1, #0
 	strh	r1, [r3]
 	adds	r3, r0, r4
 	mov	ip, r3
 	mov	r3, r10
 	cmp	r3, #0
-	beq	.L1426
+	beq	.L1454
 	mov	r1, r9
 	ldrh	r3, [r3, #2]
 	strh	r3, [r1]
-.L1426:
+.L1454:
 	mov	r3, ip
 	str	r3, [r0, #4]
-	ldr	r3, .L1441+24
+	ldr	r3, .L1469+24
 	movs	r1, r6
 	str	r2, [r0]
 	movs	r2, #8
@@ -7975,14 +8203,14 @@ REW_saveRewind:
 	ldr	r5, [r7]
 	strh	r3, [r5, #2]
 	strh	r3, [r5]
-	ldr	r3, .L1441+28
+	ldr	r3, .L1469+28
 	ldrh	r4, [r3, #12]
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1441+32
+	ldr	r0, .L1469+32
 	lsls	r0, r0, #16
-	ldr	r3, .L1441+36
+	ldr	r3, .L1469+36
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
@@ -7991,7 +8219,7 @@ REW_saveRewind:
 	movs	r0, r5
 	adds	r1, r4, r1
 	bl	.L9
-.L1417:
+.L1445:
 	@ sp needed
 	pop	{r5, r6, r7}
 	mov	r10, r7
@@ -8000,33 +8228,33 @@ REW_saveRewind:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1440:
+.L1468:
 	movs	r3, #0
 	strh	r3, [r3]
 	.inst	0xdeff
-.L1439:
+.L1467:
 	str	r5, [r0]
 	adds	r4, r4, #8
-	b	.L1420
-.L1438:
-	ldr	r3, .L1441+12
+	b	.L1448
+.L1466:
+	ldr	r3, .L1469+12
 	movs	r1, r6
 	movs	r2, #8
 	ldr	r0, [r3]
-	ldr	r6, .L1441+24
+	ldr	r6, .L1469+24
 	bl	.L11
 	movs	r3, #0
 	ldr	r5, [r7]
 	strh	r3, [r5, #2]
 	strh	r3, [r5]
-	ldr	r3, .L1441+28
+	ldr	r3, .L1469+28
 	ldrh	r4, [r3, #12]
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1441+32
+	ldr	r0, .L1469+32
 	lsls	r0, r0, #16
-	ldr	r3, .L1441+36
+	ldr	r3, .L1469+36
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
@@ -8035,10 +8263,10 @@ REW_saveRewind:
 	movs	r0, r5
 	adds	r1, r4, r1
 	bl	.L11
-	b	.L1417
-.L1442:
+	b	.L1445
+.L1470:
 	.align	2
-.L1441:
+.L1469:
 	.word	REW_curSequence
 	.word	65534
 	.word	gActionData
@@ -8061,18 +8289,18 @@ REW_rewindMenuUsability:
 	@ Function supports interworking.
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 0, uses_anonymous_args = 0
-	ldr	r3, .L1446
+	ldr	r3, .L1474
 	push	{r4, r5, lr}
 	ldr	r5, [r3]
-	ldr	r3, .L1446+4
+	ldr	r3, .L1474+4
 	ldrh	r4, [r3, #12]
 	movs	r3, #224
 	lsls	r3, r3, #20
 	mov	ip, r3
-	ldr	r0, .L1446+8
+	ldr	r0, .L1474+8
 	lsls	r0, r0, #16
 	sub	sp, sp, #12
-	ldr	r3, .L1446+12
+	ldr	r3, .L1474+12
 	lsrs	r0, r0, #16
 	add	r4, r4, ip
 	bl	.L5
@@ -8091,9 +8319,9 @@ REW_rewindMenuUsability:
 	pop	{r4, r5}
 	pop	{r1}
 	bx	r1
-.L1447:
+.L1475:
 	.align	2
-.L1446:
+.L1474:
 	.word	ReadSramFast
 	.word	gSaveBlockDecl
 	.word	EMS_CHUNK_REWIND_BUF
@@ -8111,12 +8339,12 @@ REW_rewindMenuEffect:
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
 	push	{r4, lr}
-	ldr	r3, .L1449
+	ldr	r3, .L1477
 	@ sp needed
 	bl	.L5
-	ldr	r3, .L1449+4
+	ldr	r3, .L1477+4
 	movs	r1, #3
-	ldr	r0, .L1449+8
+	ldr	r0, .L1477+8
 	bl	.L5
 	movs	r3, #0
 	str	r3, [r0, #80]
@@ -8125,9 +8353,9 @@ REW_rewindMenuEffect:
 	pop	{r4}
 	pop	{r1}
 	bx	r1
-.L1450:
+.L1478:
 	.align	2
-.L1449:
+.L1477:
 	.word	LockGame
 	.word	Proc_Start
 	.word	.LANCHOR0
@@ -8149,38 +8377,38 @@ REW_displayActor:
 	movs	r6, r2
 	sub	sp, sp, #84
 	cmp	r3, #2
-	bne	.L1452
+	bne	.L1480
 	ldrb	r0, [r1, #1]
 	cmp	r0, #255
-	beq	.L1457
+	beq	.L1485
 	movs	r3, #63
 	movs	r2, r0
 	bics	r2, r3
 	cmp	r2, #192
-	beq	.L1458
-.L1456:
-	ldr	r3, .L1459
+	beq	.L1486
+.L1484:
+	ldr	r3, .L1487
 	bl	.L5
 	movs	r4, r0
-.L1454:
+.L1482:
 	ldr	r3, [r4, #4]
 	ldrb	r7, [r3, #4]
 	ldr	r3, [r4]
 	ldrh	r0, [r3]
-	ldr	r3, .L1459+4
+	ldr	r3, .L1487+4
 	bl	.L5
-	ldr	r3, .L1459+8
+	ldr	r3, .L1487+8
 	movs	r1, r0
 	movs	r0, r6
 	bl	.L5
 	movs	r0, r4
-	ldr	r3, .L1459+12
+	ldr	r3, .L1487+12
 	bl	.L5
 	movs	r3, #1
 	movs	r2, r7
 	str	r0, [sp]
 	movs	r1, #0
-	ldr	r4, .L1459+16
+	ldr	r4, .L1487+16
 	rsbs	r3, r3, #0
 	movs	r0, #0
 	bl	.L239
@@ -8190,7 +8418,7 @@ REW_displayActor:
 	str	r0, [r5, #80]
 	ldr	r1, [r0, #48]
 	strh	r3, [r0, r2]
-	ldr	r4, .L1459+20
+	ldr	r4, .L1487+20
 	ldrh	r2, [r1, #34]
 	ands	r2, r4
 	orrs	r3, r2
@@ -8206,39 +8434,39 @@ REW_displayActor:
 	adds	r3, r3, #255
 	strh	r3, [r0, r2]
 	movs	r1, #4
-	ldr	r3, .L1459+24
+	ldr	r3, .L1487+24
 	bl	.L5
 	add	sp, sp, #84
 	@ sp needed
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1452:
-	ldr	r2, .L1459+28
+.L1480:
+	ldr	r2, .L1487+28
 	ldrb	r3, [r1, #5]
 	ldr	r0, [r2]
 	lsls	r3, r3, #2
 	ldrb	r2, [r1, #4]
 	ldr	r3, [r3, r0]
 	ldrb	r0, [r3, r2]
-	b	.L1456
-.L1457:
+	b	.L1484
+.L1485:
 	movs	r3, #0
 	movs	r2, #0
 	adds	r1, r1, #4
 	add	r0, sp, #8
 	bl	REW_loadUnit
 	add	r4, sp, #8
-	b	.L1454
-.L1458:
-	ldr	r3, .L1459
+	b	.L1482
+.L1486:
+	ldr	r3, .L1487
 	bics	r0, r2
 	bl	.L5
 	movs	r4, r0
-	b	.L1454
-.L1460:
+	b	.L1482
+.L1488:
 	.align	2
-.L1459:
+.L1487:
 	.word	GetUnit
 	.word	GetStringFromIndex
 	.word	Text_DrawString
@@ -8264,7 +8492,7 @@ REW_displayTarget:
 	push	{lr}
 	movs	r4, r1
 	movs	r7, r0
-	ldr	r6, .L1473
+	ldr	r6, .L1501
 	ldrb	r0, [r1, #1]
 	sub	sp, sp, #80
 	mov	r8, r2
@@ -8272,10 +8500,10 @@ REW_displayTarget:
 	ldrb	r3, [r4]
 	movs	r5, r0
 	cmp	r3, #2
-	beq	.L1468
+	beq	.L1496
 	cmp	r3, #65
-	beq	.L1469
-.L1461:
+	beq	.L1497
+.L1489:
 	add	sp, sp, #80
 	@ sp needed
 	pop	{r7}
@@ -8283,43 +8511,43 @@ REW_displayTarget:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1469:
+.L1497:
 	ldrb	r3, [r4, #1]
 	lsls	r3, r3, #31
-	bmi	.L1470
+	bmi	.L1498
 	movs	r0, #27
-	ldr	r3, .L1473+4
+	ldr	r3, .L1501+4
 	bl	.L5
 	movs	r1, r0
-.L1467:
+.L1495:
 	mov	r0, r8
-	ldr	r3, .L1473+8
+	ldr	r3, .L1501+8
 	bl	.L5
-	b	.L1461
-.L1468:
+	b	.L1489
+.L1496:
 	ldrb	r0, [r4, #1]
 	cmp	r0, #255
-	beq	.L1471
+	beq	.L1499
 	movs	r3, #63
 	movs	r2, r0
 	bics	r2, r3
 	cmp	r2, #192
-	beq	.L1472
-.L1464:
+	beq	.L1500
+.L1492:
 	ldr	r3, [r5, #4]
 	ldrb	r6, [r3, #4]
 	ldr	r3, [r5]
 	ldrh	r0, [r3]
-	ldr	r3, .L1473+12
+	ldr	r3, .L1501+12
 	bl	.L5
-	ldr	r3, .L1473+8
+	ldr	r3, .L1501+8
 	movs	r1, r0
 	mov	r0, r8
 	bl	.L5
 	mov	r0, r8
-	ldr	r3, .L1473+16
+	ldr	r3, .L1501+16
 	bl	.L5
-	ldr	r3, .L1473+20
+	ldr	r3, .L1501+20
 	movs	r4, r0
 	movs	r0, r5
 	bl	.L5
@@ -8327,7 +8555,7 @@ REW_displayTarget:
 	movs	r2, r6
 	str	r0, [sp]
 	movs	r1, #0
-	ldr	r5, .L1473+24
+	ldr	r5, .L1501+24
 	rsbs	r3, r3, #0
 	movs	r0, #0
 	bl	.L6
@@ -8337,7 +8565,7 @@ REW_displayTarget:
 	str	r0, [r7, #84]
 	ldr	r1, [r0, #48]
 	strh	r3, [r0, r2]
-	ldr	r5, .L1473+28
+	ldr	r5, .L1501+28
 	ldrh	r2, [r1, #34]
 	ands	r2, r5
 	orrs	r3, r2
@@ -8355,31 +8583,31 @@ REW_displayTarget:
 	adds	r3, r3, #255
 	strh	r3, [r0, r2]
 	movs	r1, #4
-	ldr	r3, .L1473+32
+	ldr	r3, .L1501+32
 	bl	.L5
-	b	.L1461
-.L1470:
+	b	.L1489
+.L1498:
 	movs	r0, #51
-	ldr	r3, .L1473+4
+	ldr	r3, .L1501+4
 	bl	.L5
 	movs	r1, r0
-	b	.L1467
-.L1471:
+	b	.L1495
+.L1499:
 	movs	r3, #0
 	movs	r2, #0
 	adds	r1, r4, #4
 	add	r0, sp, #8
 	bl	REW_loadUnit
 	add	r5, sp, #8
-	b	.L1464
-.L1472:
+	b	.L1492
+.L1500:
 	bics	r0, r2
 	bl	.L11
 	movs	r5, r0
-	b	.L1464
-.L1474:
+	b	.L1492
+.L1502:
 	.align	2
-.L1473:
+.L1501:
 	.word	GetUnit
 	.word	GetTerrainName
 	.word	Text_DrawString
@@ -8405,57 +8633,57 @@ REW_displayCombatVerb:
 	movs	r5, r2
 	movs	r2, #3
 	movs	r6, r2
-	ldr	r4, .L1486
+	ldr	r4, .L1514
 	ldrh	r3, [r1, #2]
 	lsls	r4, r4, #16
 	lsrs	r4, r4, #16
 	ands	r6, r3
 	tst	r2, r3
-	beq	.L1476
+	beq	.L1504
 	adds	r3, r3, #4
 	subs	r3, r3, r6
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1476:
+.L1504:
 	ldrh	r2, [r0, #2]
 	adds	r3, r1, r3
 	adds	r0, r0, r2
 	cmp	r3, r0
-	bcs	.L1477
+	bcs	.L1505
 	ldrb	r2, [r3]
 	cmp	r2, #65
-	beq	.L1485
-.L1480:
+	beq	.L1513
+.L1508:
 	@ sp needed
 	movs	r0, r4
-	ldr	r3, .L1486+4
+	ldr	r3, .L1514+4
 	bl	.L5
-	ldr	r3, .L1486+8
+	ldr	r3, .L1514+8
 	movs	r1, r0
 	movs	r0, r5
 	bl	.L5
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1485:
+.L1513:
 	ldrb	r2, [r3, #6]
 	ldrb	r1, [r3, #5]
 	ldrb	r0, [r3, #4]
-	ldr	r3, .L1486+12
+	ldr	r3, .L1514+12
 	bl	.L5
 	cmp	r0, #0
-	bne	.L1480
-	ldr	r4, .L1486+16
+	bne	.L1508
+	ldr	r4, .L1514+16
 	lsls	r4, r4, #16
 	lsrs	r4, r4, #16
-	b	.L1480
-.L1477:
+	b	.L1508
+.L1505:
 	movs	r3, #0
 	ldrb	r3, [r3]
 	.inst	0xdeff
-.L1487:
+.L1515:
 	.align	2
-.L1486:
+.L1514:
 	.word	REW_txtCombat
 	.word	GetStringFromIndex
 	.word	Text_DrawString
@@ -8464,7 +8692,7 @@ REW_displayCombatVerb:
 	.size	REW_displayCombatVerb, .-REW_displayCombatVerb
 	.section	.rodata.str1.4,"aMS",%progbits,1
 	.align	2
-.LC329:
+.LC332:
 	.ascii	".\000"
 	.text
 	.align	1
@@ -8481,90 +8709,90 @@ REW_uiDrawActionText:
 	push	{r3, r4, r5, r6, r7, lr}
 	movs	r3, #166
 	movs	r4, r0
-	ldr	r0, .L1525
+	ldr	r0, .L1553
 	lsls	r3, r3, #3
 	movs	r2, r0
 	mov	ip, r3
 	movs	r1, #0
 	adds	r2, r2, #48
 	add	r0, r0, ip
-.L1489:
+.L1517:
 	movs	r3, r2
 	subs	r3, r3, #48
-.L1490:
+.L1518:
 	strh	r1, [r3]
 	adds	r3, r3, #2
 	cmp	r3, r2
-	bne	.L1490
+	bne	.L1518
 	adds	r3, r3, #64
 	movs	r2, r3
 	cmp	r3, r0
-	bne	.L1489
+	bne	.L1517
 	movs	r3, #41
 	movs	r6, r4
 	ldrb	r3, [r4, r3]
 	adds	r6, r6, #48
 	lsls	r2, r3, #27
-	bpl	.L1493
+	bpl	.L1521
 	adds	r6, r6, #8
-.L1493:
+.L1521:
 	movs	r2, #16
 	eors	r3, r2
 	movs	r2, #41
 	movs	r0, r6
 	strb	r3, [r4, r2]
-	ldr	r3, .L1525+4
+	ldr	r3, .L1553+4
 	bl	.L5
 	movs	r1, #2
 	movs	r0, r6
-	ldr	r3, .L1525+8
+	ldr	r3, .L1553+8
 	bl	.L5
 	movs	r1, #3
 	ldr	r2, [r4, #44]
-	ldr	r0, .L1525+12
+	ldr	r0, .L1553+12
 	adds	r7, r2, #4
-.L1494:
+.L1522:
 	subs	r5, r7, #0
-	beq	.L1500
-.L1509:
+	beq	.L1528
+.L1537:
 	ldrb	r3, [r5]
 	ldrsb	r7, [r0, r3]
 	cmp	r7, #0
-	bne	.L1524
+	bne	.L1552
 	movs	r7, r1
 	ldrh	r3, [r5, #2]
 	ands	r7, r3
 	tst	r1, r3
-	beq	.L1507
+	beq	.L1535
 	adds	r3, r3, #4
 	subs	r3, r3, r7
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1507:
+.L1535:
 	adds	r5, r5, r3
 	ldrh	r3, [r2, #2]
 	adds	r3, r2, r3
 	movs	r7, #0
 	cmp	r5, r3
-	bcs	.L1494
+	bcs	.L1522
 	cmp	r5, #0
-	bne	.L1509
-.L1500:
+	bne	.L1537
+.L1528:
 	movs	r0, #0
 	@ sp needed
-	ldr	r3, .L1525+16
+	ldr	r3, .L1553+16
 	bl	.L5
 	pop	{r3, r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1524:
+.L1552:
 	cmp	r3, #20
-	beq	.L1496
-	bhi	.L1497
+	beq	.L1524
+	bhi	.L1525
 	cmp	r3, #1
-	beq	.L1498
+	beq	.L1526
 	cmp	r3, #2
-	bne	.L1500
+	bne	.L1528
 	movs	r2, r6
 	movs	r1, r5
 	movs	r0, r4
@@ -8579,12 +8807,12 @@ REW_uiDrawActionText:
 	ldr	r3, [r4, #44]
 	ands	r0, r1
 	tst	r2, r1
-	beq	.L1502
+	beq	.L1530
 	adds	r1, r1, #4
 	subs	r1, r1, r0
 	lsls	r1, r1, #16
 	lsrs	r1, r1, #16
-.L1502:
+.L1530:
 	ldrh	r2, [r3, #2]
 	adds	r1, r5, r1
 	adds	r3, r3, r2
@@ -8595,75 +8823,75 @@ REW_uiDrawActionText:
 	ands	r1, r3
 	bl	REW_displayTarget
 	movs	r0, r6
-	ldr	r1, .L1525+20
-	ldr	r3, .L1525+24
+	ldr	r1, .L1553+20
+	ldr	r3, .L1553+24
 	bl	.L5
 	movs	r0, r6
-	ldr	r1, .L1525+28
-	ldr	r3, .L1525+32
+	ldr	r1, .L1553+28
+	ldr	r3, .L1553+32
 	bl	.L5
-	b	.L1500
-.L1498:
+	b	.L1528
+.L1526:
 	movs	r0, r4
 	movs	r2, r6
 	movs	r1, r5
 	bl	REW_displayActor
-	ldr	r0, .L1525+36
-.L1522:
+	ldr	r0, .L1553+36
+.L1550:
 	lsls	r0, r0, #16
-	ldr	r3, .L1525+40
+	ldr	r3, .L1553+40
 	lsrs	r0, r0, #16
 	bl	.L5
-	ldr	r3, .L1525+44
+	ldr	r3, .L1553+44
 	movs	r1, r0
 	movs	r0, r6
 	bl	.L5
 	movs	r0, r6
-	ldr	r1, .L1525+48
-	ldr	r3, .L1525+32
+	ldr	r1, .L1553+48
+	ldr	r3, .L1553+32
 	bl	.L5
-	b	.L1500
-.L1497:
+	b	.L1528
+.L1525:
 	cmp	r3, #64
-	bne	.L1500
-	ldr	r3, .L1525+52
+	bne	.L1528
+	ldr	r3, .L1553+52
 	ldrb	r3, [r3, #15]
 	cmp	r3, #0
-	beq	.L1504
+	beq	.L1532
 	cmp	r3, #128
-	beq	.L1505
+	beq	.L1533
 	movs	r0, r6
 	movs	r1, #4
-	ldr	r3, .L1525+56
+	ldr	r3, .L1553+56
 	bl	.L5
-	ldr	r0, .L1525+60
-	b	.L1522
-.L1496:
+	ldr	r0, .L1553+60
+	b	.L1550
+.L1524:
 	movs	r0, r4
 	movs	r2, r6
 	movs	r1, r5
 	bl	REW_displayActor
-	ldr	r0, .L1525+64
-	b	.L1522
-.L1505:
+	ldr	r0, .L1553+64
+	b	.L1550
+.L1533:
 	movs	r0, r6
 	movs	r1, #1
-	ldr	r3, .L1525+56
+	ldr	r3, .L1553+56
 	bl	.L5
-	ldr	r0, .L1525+68
-	b	.L1522
-.L1504:
-	ldr	r0, .L1525+72
-	b	.L1522
-.L1526:
+	ldr	r0, .L1553+68
+	b	.L1550
+.L1532:
+	ldr	r0, .L1553+72
+	b	.L1550
+.L1554:
 	.align	2
-.L1525:
+.L1553:
 	.word	gBG0TilemapBuffer
 	.word	ClearText
 	.word	Text_SetCursor
 	.word	actionDiffTypes
 	.word	BG_EnableSync
-	.word	.LC329
+	.word	.LC332
 	.word	Text_DrawCharacter
 	.word	gBG0TilemapBuffer+138
 	.word	PutText
@@ -8695,31 +8923,31 @@ REW_uiRefresh:
 	movs	r4, r0
 	sub	sp, sp, #12
 	lsls	r2, r3, #30
-	bpl	.L1528
+	bpl	.L1556
 	movs	r5, r0
-	ldr	r3, .L1561
+	ldr	r3, .L1589
 	ldrh	r6, [r3, #16]
 	adds	r5, r5, #64
 	lsls	r3, r6, #31
-	bpl	.L1530
+	bpl	.L1558
 	adds	r5, r5, #8
-.L1530:
+.L1558:
 	movs	r0, r5
-	ldr	r3, .L1561+4
+	ldr	r3, .L1589+4
 	bl	.L5
 	movs	r1, #2
 	movs	r0, r5
-	ldr	r3, .L1561+8
+	ldr	r3, .L1589+8
 	bl	.L5
 	cmp	r6, #9
-	ble	.L1556
+	ble	.L1584
 	cmp	r6, #99
-	bgt	.LCB9410
-	b	.L1557	@long jump
-.LCB9410:
-.L1532:
-	ldr	r1, .L1561+12
-	ldr	r3, .L1561+16
+	bgt	.LCB9668
+	b	.L1585	@long jump
+.LCB9668:
+.L1560:
+	ldr	r1, .L1589+12
+	ldr	r3, .L1589+16
 	movs	r0, r5
 	bl	.L5
 	movs	r2, #41
@@ -8727,18 +8955,18 @@ REW_uiRefresh:
 	ldrb	r3, [r4, r2]
 	bics	r3, r1
 	strb	r3, [r4, r2]
-.L1528:
+.L1556:
 	lsls	r2, r3, #31
-	bpl	.L1533
-	ldr	r2, .L1561
+	bpl	.L1561
+	ldr	r2, .L1589
 	ldrb	r2, [r2, #15]
 	cmp	r2, #64
-	beq	.L1539
+	beq	.L1567
 	subs	r2, r2, #128
 	rsbs	r1, r2, #0
 	adcs	r2, r2, r1
 	lsls	r2, r2, #12
-.L1534:
+.L1562:
 	ldr	r1, [r4, #88]
 	ldr	r0, [r1, #80]
 	ldrh	r1, [r0, #34]
@@ -8750,27 +8978,27 @@ REW_uiRefresh:
 	bics	r3, r2
 	adds	r2, r2, #40
 	strb	r3, [r4, r2]
-.L1533:
+.L1561:
 	movs	r2, #4
 	movs	r5, r2
 	ldr	r0, [r4, #92]
 	ands	r5, r3
 	tst	r2, r3
-	beq	.L1535
+	beq	.L1563
 	cmp	r0, #0
-	beq	.L1558
-.L1536:
+	beq	.L1586
+.L1564:
 	movs	r2, #8
 	movs	r5, r2
 	ldr	r0, [r4, #96]
 	ands	r5, r3
 	tst	r2, r3
-	beq	.L1537
-.L1560:
+	beq	.L1565
+.L1588:
 	cmp	r0, #0
-	beq	.L1559
-.L1538:
-	ldr	r3, .L1561+20
+	beq	.L1587
+.L1566:
+	ldr	r3, .L1589+20
 	bl	.L5
 	movs	r3, #0
 	movs	r0, r4
@@ -8782,10 +9010,10 @@ REW_uiRefresh:
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1535:
+.L1563:
 	cmp	r0, #0
-	beq	.L1536
-	ldr	r3, .L1561+24
+	beq	.L1564
+	ldr	r3, .L1589+24
 	bl	.L5
 	movs	r2, #8
 	movs	r3, #41
@@ -8795,77 +9023,77 @@ REW_uiRefresh:
 	ldr	r0, [r4, #96]
 	ands	r5, r3
 	tst	r2, r3
-	bne	.L1560
-.L1537:
+	bne	.L1588
+.L1565:
 	cmp	r0, #0
-	beq	.L1538
-	ldr	r3, .L1561+24
+	beq	.L1566
+	ldr	r3, .L1589+24
 	bl	.L5
 	str	r5, [r4, #96]
-	b	.L1538
-.L1539:
+	b	.L1566
+.L1567:
 	movs	r2, #128
 	lsls	r2, r2, #6
-	b	.L1534
-.L1556:
+	b	.L1562
+.L1584:
 	movs	r0, r5
 	movs	r1, #6
-	ldr	r3, .L1561+28
+	ldr	r3, .L1589+28
 	bl	.L5
 	movs	r1, r6
 	movs	r0, r5
-	ldr	r3, .L1561+32
+	ldr	r3, .L1589+32
 	bl	.L5
-	b	.L1532
-.L1559:
-	ldr	r5, .L1561+36
+	b	.L1560
+.L1587:
+	ldr	r5, .L1589+36
 	str	r0, [sp, #4]
 	str	r0, [sp]
 	movs	r3, #0
 	movs	r0, r5
 	movs	r2, #0
 	movs	r1, #0
-	ldr	r5, .L1561+40
+	ldr	r5, .L1589+40
 	bl	.L6
 	str	r0, [r4, #96]
-	b	.L1538
-.L1558:
-	ldr	r5, .L1561+44
+	b	.L1566
+.L1586:
+	ldr	r5, .L1589+44
 	movs	r3, #0
 	str	r0, [sp, #4]
 	str	r0, [sp]
 	movs	r2, #0
 	movs	r0, r5
 	movs	r1, #0
-	ldr	r5, .L1561+40
+	ldr	r5, .L1589+40
 	bl	.L6
 	movs	r3, #41
 	str	r0, [r4, #92]
 	ldrb	r3, [r4, r3]
-	b	.L1536
-.L1557:
-	ldr	r3, .L1561+48
+	b	.L1564
+.L1585:
+	ldr	r3, .L1589+48
 	movs	r1, #10
 	movs	r0, r6
 	bl	.L5
-	ldr	r7, .L1561+32
+	ldr	r7, .L1589+32
 	movs	r1, r0
 	movs	r0, r5
 	bl	.L7
 	movs	r0, r5
 	movs	r1, #16
-	ldr	r3, .L1561+28
+	ldr	r3, .L1589+28
 	bl	.L5
 	movs	r0, r6
-	ldr	r3, .L1561+52
+	ldr	r3, .L1589+52
 	movs	r1, #10
 	bl	.L5
 	movs	r0, r5
 	bl	.L7
-	b	.L1532
-.L1562:
+	b	.L1560
+.L1590:
 	.align	2
-.L1561:
+.L1589:
 	.word	gPlaySt
 	.word	ClearText
 	.word	Text_SetColor
@@ -8899,258 +9127,259 @@ REW_undo:
 	movs	r2, #3
 	adds	r0, r0, r3
 	cmp	r3, #0
-	beq	.L1563
+	beq	.L1591
 	movs	r1, r2
 	ldrh	r3, [r4, #2]
 	ands	r1, r3
 	tst	r2, r3
-	beq	.L1565
-.L1598:
+	beq	.L1593
+.L1626:
 	adds	r3, r3, #4
 	subs	r3, r3, r1
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1565:
+.L1593:
 	adds	r3, r4, r3
 	cmp	r3, r0
-	bcs	.L1566
-.L1599:
+	bcs	.L1594
+.L1627:
 	cmp	r3, #0
-	beq	.L1566
+	beq	.L1594
 	movs	r4, r3
 	movs	r1, r2
 	ldrh	r3, [r4, #2]
 	ands	r1, r3
 	tst	r2, r3
-	bne	.L1598
+	bne	.L1626
 	adds	r3, r4, r3
 	cmp	r3, r0
-	bcc	.L1599
-.L1566:
-	ldr	r6, .L1600
-.L1583:
+	bcc	.L1627
+.L1594:
+	ldr	r6, .L1628
+.L1611:
 	ldrb	r3, [r4]
-	cmp	r3, #75
-	bhi	.L1568
+	cmp	r3, #76
+	bhi	.L1596
 	lsls	r3, r3, #2
 	ldr	r3, [r6, r3]
 	mov	pc, r3
 	.section	.rodata
 	.align	2
-.L1570:
-	.word	.L1568
-	.word	.L1582
-	.word	.L1578
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1581
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1568
-	.word	.L1580
-	.word	.L1579
-	.word	.L1578
-	.word	.L1577
-	.word	.L1577
-	.word	.L1576
-	.word	.L1575
-	.word	.L1574
-	.word	.L1573
-	.word	.L1572
-	.word	.L1571
-	.word	.L1569
+.L1598:
+	.word	.L1596
+	.word	.L1610
+	.word	.L1606
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1609
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1596
+	.word	.L1608
+	.word	.L1607
+	.word	.L1606
+	.word	.L1605
+	.word	.L1605
+	.word	.L1604
+	.word	.L1603
+	.word	.L1602
+	.word	.L1601
+	.word	.L1600
+	.word	.L1599
+	.word	.L1596
+	.word	.L1597
 	.text
-.L1580:
+.L1608:
 	movs	r0, r4
 	bl	REW_undoPhaseChange
-.L1568:
+.L1596:
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-.L1563:
+	bne	.L1611
+.L1591:
 	@ sp needed
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-.L1577:
+.L1605:
 	ldrb	r0, [r4, #1]
-	ldr	r3, .L1600+4
+	ldr	r3, .L1628+4
 	bl	.L5
 	cmp	r0, #0
-	beq	.L1568
+	beq	.L1596
 	ldr	r3, [r0]
 	cmp	r3, #0
-	beq	.L1568
-	ldr	r3, .L1600+8
+	beq	.L1596
+	ldr	r3, .L1628+8
 	bl	.L5
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1578:
+	bne	.L1611
+	b	.L1591
+.L1606:
 	movs	r0, r4
 	bl	REW_undoCombat
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1582:
+	bne	.L1611
+	b	.L1591
+.L1610:
 	movs	r0, r4
 	bl	REW_undoWait
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1581:
+	bne	.L1611
+	b	.L1591
+.L1609:
 	movs	r0, r4
 	bl	REW_undoChestOpened
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1571:
+	bne	.L1611
+	b	.L1591
+.L1599:
 	movs	r0, r4
 	bl	REW_undoUnitSupplyExchange
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1572:
+	bne	.L1611
+	b	.L1591
+.L1600:
 	movs	r0, #128
 	ldrh	r3, [r4, #4]
 	lsls	r0, r0, #24
 	orrs	r0, r3
-	ldr	r3, .L1600+12
+	ldr	r3, .L1628+12
 	bl	.L5
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	bne	.L1583
-	b	.L1563
-.L1573:
+	bne	.L1611
+	b	.L1591
+.L1601:
 	movs	r0, r4
 	bl	REW_undoItemObtainedSupply
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9782
-	b	.L1583	@long jump
-.LCB9782:
-	b	.L1563
-.L1574:
+	beq	.LCB10040
+	b	.L1611	@long jump
+.LCB10040:
+	b	.L1591
+.L1602:
 	movs	r0, r4
 	bl	REW_redoItemObtainedUnit
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9794
-	b	.L1583	@long jump
-.LCB9794:
-	b	.L1563
-.L1569:
+	beq	.LCB10052
+	b	.L1611	@long jump
+.LCB10052:
+	b	.L1591
+.L1597:
 	movs	r0, r4
 	bl	REW_undoUnitMove
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9806
-	b	.L1583	@long jump
-.LCB9806:
-	b	.L1563
-.L1579:
+	beq	.LCB10064
+	b	.L1611	@long jump
+.LCB10064:
+	b	.L1591
+.L1607:
 	movs	r0, r4
 	bl	REW_undoObstacleCombat
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9818
-	b	.L1583	@long jump
-.LCB9818:
-	b	.L1563
-.L1575:
+	beq	.LCB10076
+	b	.L1611	@long jump
+.LCB10076:
+	b	.L1591
+.L1603:
 	movs	r0, r4
 	bl	REW_undoItemObtainedUnit
 	movs	r1, r4
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9830
-	b	.L1583	@long jump
-.LCB9830:
-	b	.L1563
-.L1576:
+	beq	.LCB10088
+	b	.L1611	@long jump
+.LCB10088:
+	b	.L1591
+.L1604:
 	movs	r0, r4
 	movs	r1, #1
 	bl	REW_doInventoryReorder
@@ -9158,14 +9387,14 @@ REW_undo:
 	movs	r0, r5
 	bl	REW_prevEntry
 	subs	r4, r0, #0
-	beq	.LCB9843
-	b	.L1583	@long jump
-.LCB9843:
-	b	.L1563
-.L1601:
+	beq	.LCB10101
+	b	.L1611	@long jump
+.LCB10101:
+	b	.L1591
+.L1629:
 	.align	2
-.L1600:
-	.word	.L1570
+.L1628:
+	.word	.L1598
 	.word	GetUnit
 	.word	ClearUnit
 	.word	AddItemToConvoy
@@ -9184,179 +9413,180 @@ REW_redo:
 	push	{r3, r4, r5, r6, r7, lr}
 	movs	r5, r0
 	movs	r6, #3
-	ldr	r7, .L1625
+	ldr	r7, .L1653
 	adds	r4, r0, #4
-.L1620:
+.L1648:
 	ldrb	r3, [r4]
-	cmp	r3, #75
-	bhi	.L1603
+	cmp	r3, #76
+	bhi	.L1631
 	lsls	r3, r3, #2
 	ldr	r3, [r7, r3]
 	mov	pc, r3
 	.section	.rodata
 	.align	2
-.L1605:
-	.word	.L1603
-	.word	.L1617
-	.word	.L1613
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1616
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1603
-	.word	.L1615
-	.word	.L1614
-	.word	.L1613
-	.word	.L1612
-	.word	.L1612
-	.word	.L1611
-	.word	.L1610
-	.word	.L1609
-	.word	.L1608
-	.word	.L1607
-	.word	.L1606
-	.word	.L1604
+.L1633:
+	.word	.L1631
+	.word	.L1645
+	.word	.L1641
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1644
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1631
+	.word	.L1643
+	.word	.L1642
+	.word	.L1641
+	.word	.L1640
+	.word	.L1640
+	.word	.L1639
+	.word	.L1638
+	.word	.L1637
+	.word	.L1636
+	.word	.L1635
+	.word	.L1634
+	.word	.L1631
+	.word	.L1632
 	.text
-.L1615:
+.L1643:
 	movs	r0, r4
 	bl	REW_redoPhaseChange
-.L1603:
+.L1631:
 	movs	r2, r6
 	ldrh	r3, [r4, #2]
 	ands	r2, r3
 	tst	r6, r3
-	beq	.L1618
+	beq	.L1646
 	adds	r3, r3, #4
 	subs	r3, r3, r2
 	lsls	r3, r3, #16
 	lsrs	r3, r3, #16
-.L1618:
+.L1646:
 	adds	r4, r4, r3
 	ldrh	r3, [r5, #2]
 	adds	r3, r5, r3
 	cmp	r4, r3
-	bcs	.L1602
+	bcs	.L1630
 	cmp	r4, #0
-	bne	.L1620
-.L1602:
+	bne	.L1648
+.L1630:
 	@ sp needed
 	pop	{r3, r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1612:
-	ldr	r3, .L1625+4
+.L1640:
+	ldr	r3, .L1653+4
 	adds	r0, r4, #4
 	bl	.L5
-	b	.L1603
-.L1613:
+	b	.L1631
+.L1641:
 	movs	r0, r4
 	bl	REW_redoCombat
-	b	.L1603
-.L1617:
+	b	.L1631
+.L1645:
 	movs	r0, r4
 	bl	REW_redoWait
-	b	.L1603
-.L1616:
+	b	.L1631
+.L1644:
 	movs	r0, r4
 	bl	REW_redoChestOpened
-	b	.L1603
-.L1606:
+	b	.L1631
+.L1634:
 	movs	r0, r4
 	bl	REW_redoUnitSupplyExchange
-	b	.L1603
-.L1607:
+	b	.L1631
+.L1635:
 	movs	r0, r4
 	bl	REW_undoItemObtainedSupply
-	b	.L1603
-.L1608:
+	b	.L1631
+.L1636:
 	movs	r0, #128
 	ldrh	r3, [r4, #4]
 	lsls	r0, r0, #24
 	orrs	r0, r3
-	ldr	r3, .L1625+8
+	ldr	r3, .L1653+8
 	bl	.L5
-	b	.L1603
-.L1609:
+	b	.L1631
+.L1637:
 	movs	r0, r4
 	bl	REW_undoItemObtainedUnit
-	b	.L1603
-.L1604:
+	b	.L1631
+.L1632:
 	movs	r0, r4
 	bl	REW_redoUnitMove
-	b	.L1603
-.L1614:
+	b	.L1631
+.L1642:
 	movs	r0, r4
 	bl	REW_redoObstacleCombat
-	b	.L1603
-.L1610:
+	b	.L1631
+.L1638:
 	movs	r0, r4
 	bl	REW_redoItemObtainedUnit
-	b	.L1603
-.L1611:
+	b	.L1631
+.L1639:
 	movs	r1, #0
 	movs	r0, r4
 	bl	REW_doInventoryReorder
-	b	.L1603
-.L1626:
+	b	.L1631
+.L1654:
 	.align	2
-.L1625:
-	.word	.L1605
+.L1653:
+	.word	.L1633
 	.word	LoadUnit
 	.word	AddItemToConvoy
 	.size	REW_redo, .-REW_redo
@@ -9374,233 +9604,231 @@ REW_handleInput:
 	push	{r4, r5, r6, r7, lr}
 	mov	lr, r8
 	push	{lr}
-	ldr	r5, .L1696
+	ldr	r5, .L1726
 	ldrh	r3, [r5, #16]
 	mov	r8, r3
-	ldr	r3, .L1696+4
+	ldr	r3, .L1726+4
 	ldr	r3, [r3]
 	ldrh	r3, [r3, #6]
 	movs	r4, r0
 	ldrb	r7, [r5, #15]
 	lsls	r2, r3, #25
-	bpl	.L1628
+	bpl	.L1656
 	movs	r2, #41
 	ldrb	r2, [r0, r2]
 	lsls	r2, r2, #29
-	bpl	.L1628
+	bpl	.L1656
 	movs	r3, #65
 	ldrb	r3, [r5, r3]
 	lsls	r3, r3, #30
-	bmi	.LCB10038
-	b	.L1687	@long jump
-.LCB10038:
-.L1629:
-	ldr	r3, .L1696+8
+	bmi	.LCB10296
+	b	.L1718	@long jump
+.LCB10296:
+.L1657:
+	ldr	r3, .L1726+8
 	ldr	r3, [r3]
 	ldrh	r2, [r3, #2]
 	ldr	r0, [r4, #44]
-	ldr	r6, .L1696+12
+	ldr	r6, .L1726+12
 	cmp	r2, #0
-	beq	.L1630
+	beq	.L1658
 	ldr	r2, [r6]
 	ldr	r2, [r2, #4]
 	cmp	r2, r0
-	bne	.LCB10050
-	b	.L1688	@long jump
-.LCB10050:
-.L1630:
+	bne	.LCB10308
+	b	.L1719	@long jump
+.LCB10308:
+.L1658:
 	bl	REW_undo
 	ldrb	r3, [r5, #15]
 	cmp	r3, r7
-	beq	.L1631
+	beq	.L1659
 	movs	r2, #41
 	movs	r1, #1
 	ldrb	r3, [r4, r2]
 	orrs	r3, r1
 	strb	r3, [r4, r2]
-.L1631:
+.L1659:
 	ldrh	r3, [r5, #16]
 	cmp	r3, r8
-	beq	.L1632
+	beq	.L1660
 	movs	r2, #41
 	movs	r1, #2
 	ldrb	r3, [r4, r2]
 	orrs	r3, r1
 	strb	r3, [r4, r2]
-.L1632:
+.L1660:
 	ldr	r2, [r6]
 	ldr	r3, [r4, #44]
 	adds	r2, r2, #8
 	cmp	r3, r2
-	bne	.LCB10077
-	b	.L1633	@long jump
-.LCB10077:
+	bne	.LCB10335
+	b	.L1661	@long jump
+.LCB10335:
 	ldrh	r2, [r3]
 	cmp	r2, #0
-	bne	.LCB10080
-	b	.L1633	@long jump
-.LCB10080:
+	bne	.LCB10338
+	b	.L1661	@long jump
+.LCB10338:
 	subs	r3, r3, r2
 	movs	r2, #41
 	str	r3, [r4, #44]
 	ldrh	r3, [r3]
 	ldrb	r2, [r4, r2]
 	cmp	r3, #0
-	bne	.LCB10087
-	b	.L1689	@long jump
-.LCB10087:
-.L1634:
+	bne	.LCB10345
+	b	.L1720	@long jump
+.LCB10345:
+.L1662:
 	movs	r3, #8
 	orrs	r2, r3
 	movs	r3, #41
 	strb	r2, [r4, r3]
-.L1686:
+.L1717:
 	movs	r0, r4
 	bl	REW_uiRefresh
-	ldr	r3, .L1696+16
+	ldr	r3, .L1726+16
 	bl	.L5
-	ldr	r3, .L1696+20
+	ldr	r3, .L1726+20
 	bl	.L5
-	b	.L1627
-.L1628:
-	lsls	r2, r3, #24
-	bpl	.L1636
-	movs	r2, #41
-	ldrb	r2, [r4, r2]
-	lsls	r2, r2, #28
-	bpl	.L1636
-	movs	r3, #65
-	ldrb	r3, [r5, r3]
-	lsls	r3, r3, #30
-	bmi	.LCB10126
-	b	.L1690	@long jump
-.LCB10126:
-.L1637:
-	ldr	r6, .L1696+12
-	ldr	r3, [r6]
-	ldr	r0, [r4, #44]
-	ldr	r3, [r3, #4]
-	cmp	r0, r3
-	bne	.LCB10133
-	b	.L1656	@long jump
-.LCB10133:
-	ldrh	r3, [r0, #2]
-	adds	r0, r0, r3
-.L1638:
-	str	r0, [r4, #44]
-	bl	REW_redo
-	ldr	r3, .L1696+8
-	ldr	r0, [r3]
-	ldr	r3, [r6]
-	ldr	r1, [r3, #4]
-	ldrh	r3, [r0, #2]
-	ldr	r2, [r4, #44]
-	cmp	r3, #0
-	bne	.LCB10147
-	b	.L1639	@long jump
-.LCB10147:
-	cmp	r2, r1
-	bcc	.LCB10149
-	b	.L1640	@long jump
-.LCB10149:
-	movs	r3, #41
-	ldrb	r0, [r5, #15]
-	ldrb	r3, [r4, r3]
-	cmp	r0, r7
-	bne	.LCB10154
-	b	.L1691	@long jump
-.LCB10154:
-.L1641:
-	movs	r0, #1
-	orrs	r3, r0
-.L1644:
-	ldrh	r0, [r5, #16]
-	cmp	r0, r8
-	beq	.L1645
-.L1642:
-	movs	r0, #2
-	orrs	r3, r0
-.L1645:
-	cmp	r1, r2
-	bhi	.L1643
-	movs	r2, #8
-	bics	r3, r2
-.L1643:
-	movs	r2, #4
-	orrs	r3, r2
-	movs	r2, #41
-	strb	r3, [r4, r2]
-	b	.L1686
-.L1636:
-	movs	r2, #2
-	tst	r2, r3
-	beq	.L1646
-	movs	r3, #65
-	ldrb	r3, [r5, r3]
-	tst	r2, r3
-	beq	.L1692
-.L1647:
-	ldr	r6, .L1696+12
-	ldr	r3, [r6]
-	ldr	r0, [r4, #44]
-	ldr	r3, [r3, #4]
-	cmp	r0, r3
-	bcs	.L1651
-.L1648:
-	ldrh	r3, [r0, #2]
-	adds	r0, r0, r3
-	str	r0, [r4, #44]
-	bl	REW_redo
-	ldr	r3, [r6]
-	ldr	r0, [r4, #44]
-	ldr	r3, [r3, #4]
-	cmp	r0, r3
-	bcc	.L1648
-.L1651:
-	ldr	r3, .L1696+8
-	ldr	r0, [r3]
-	ldrh	r3, [r0, #2]
-	cmp	r3, #0
-	bne	.L1693
-.L1650:
-	ldr	r3, .L1696+16
-	bl	.L5
-	ldr	r3, .L1696+20
-	bl	.L5
-	movs	r1, #3
-	movs	r0, r4
-	ldr	r3, .L1696+24
-	bl	.L5
-.L1627:
+.L1655:
 	@ sp needed
 	pop	{r7}
 	mov	r8, r7
 	pop	{r4, r5, r6, r7}
 	pop	{r0}
 	bx	r0
-.L1646:
+.L1656:
+	lsls	r2, r3, #24
+	bpl	.L1664
+	movs	r2, #41
+	ldrb	r2, [r4, r2]
+	lsls	r2, r2, #28
+	bpl	.L1664
+	movs	r3, #65
+	ldrb	r3, [r5, r3]
+	lsls	r3, r3, #30
+	bmi	.LCB10393
+	b	.L1721	@long jump
+.LCB10393:
+.L1665:
+	ldr	r6, .L1726+12
+	ldr	r3, [r6]
+	ldr	r0, [r4, #44]
+	ldr	r3, [r3, #4]
+	cmp	r0, r3
+	bne	.LCB10400
+	b	.L1683	@long jump
+.LCB10400:
+	ldrh	r3, [r0, #2]
+	adds	r0, r0, r3
+.L1666:
+	str	r0, [r4, #44]
+	bl	REW_redo
+	ldr	r3, .L1726+8
+	ldr	r0, [r3]
+	ldr	r3, [r6]
+	ldr	r1, [r3, #4]
+	ldrh	r3, [r0, #2]
+	ldr	r2, [r4, #44]
+	cmp	r3, #0
+	beq	.L1667
+	cmp	r2, r1
+	bcs	.L1668
+	movs	r3, #41
+	ldrb	r0, [r5, #15]
+	ldrb	r3, [r4, r3]
+	cmp	r0, r7
+	bne	.LCB10421
+	b	.L1722	@long jump
+.LCB10421:
+.L1669:
+	movs	r0, #1
+	orrs	r3, r0
+.L1672:
+	ldrh	r0, [r5, #16]
+	cmp	r0, r8
+	beq	.L1673
+.L1670:
+	movs	r0, #2
+	orrs	r3, r0
+.L1673:
+	cmp	r1, r2
+	bhi	.L1671
+	movs	r2, #8
+	bics	r3, r2
+.L1671:
+	movs	r2, #4
+	orrs	r3, r2
+	movs	r2, #41
+	strb	r3, [r4, r2]
+	b	.L1717
+.L1664:
+	movs	r2, #2
+	tst	r2, r3
+	beq	.L1674
+	movs	r3, #65
+	ldrb	r3, [r5, r3]
+	tst	r2, r3
+	beq	.L1723
+.L1675:
+	ldr	r6, .L1726+12
+	ldr	r3, [r6]
+	ldr	r0, [r4, #44]
+	ldr	r3, [r3, #4]
+	cmp	r0, r3
+	bcs	.L1677
+.L1676:
+	ldrh	r3, [r0, #2]
+	adds	r0, r0, r3
+	str	r0, [r4, #44]
+	bl	REW_redo
+	ldr	r3, [r6]
+	ldr	r0, [r4, #44]
+	ldr	r3, [r3, #4]
+	cmp	r0, r3
+	bcc	.L1676
+	ldr	r3, .L1726+8
+	ldr	r0, [r3]
+	ldrh	r3, [r0, #2]
+	cmp	r3, #0
+	beq	.L1677
+	bl	REW_redo
+.L1677:
+	ldr	r3, .L1726+16
+	bl	.L5
+	ldr	r3, .L1726+20
+	bl	.L5
+	movs	r1, #3
+	movs	r0, r4
+	ldr	r3, .L1726+24
+	bl	.L5
+	b	.L1655
+.L1674:
 	lsls	r3, r3, #31
-	bpl	.L1627
+	bpl	.L1655
 	movs	r3, #65
 	ldrb	r3, [r5, r3]
 	ands	r2, r3
 	cmp	r7, #0
-	bne	.L1694
+	bne	.L1724
 	cmp	r2, #0
-	beq	.L1695
-.L1655:
+	beq	.L1725
+.L1682:
 	movs	r1, #3
-	ldr	r3, .L1696+24
+	ldr	r3, .L1726+24
 	movs	r0, r4
 	bl	.L5
-	ldr	r2, .L1696+12
+	ldr	r2, .L1726+12
 	ldr	r2, [r2]
 	ldr	r3, [r4, #44]
 	ldr	r1, [r2, #4]
 	cmp	r3, r1
-	bcs	.L1627
+	bcc	.LCB10530
+	b	.L1655	@long jump
+.LCB10530:
 	movs	r0, #2
-	ldr	r1, .L1696+8
+	ldr	r1, .L1726+8
 	ldr	r1, [r1]
 	rsbs	r0, r0, #0
 	strh	r0, [r1]
@@ -9609,80 +9837,77 @@ REW_handleInput:
 	subs	r3, r3, r2
 	adds	r3, r1, r3
 	str	r3, [r2]
-	ldr	r3, .L1696+28
+	ldr	r3, .L1726+28
 	bl	.L5
-	b	.L1627
-.L1692:
+	b	.L1655
+.L1723:
 	movs	r0, #107
-	ldr	r3, .L1696+32
+	ldr	r3, .L1726+32
 	bl	.L5
-	b	.L1647
-.L1693:
-	bl	REW_redo
-	b	.L1650
-.L1687:
+	b	.L1675
+.L1718:
 	movs	r0, #102
-	ldr	r3, .L1696+32
+	ldr	r3, .L1726+32
 	bl	.L5
-	b	.L1629
-.L1689:
+	b	.L1657
+.L1720:
 	adds	r3, r3, #4
 	bics	r2, r3
-	b	.L1634
-.L1640:
+	b	.L1662
+.L1668:
 	bl	REW_redo
 	ldr	r3, [r6]
 	ldr	r2, [r4, #44]
 	ldr	r1, [r3, #4]
-.L1639:
+.L1667:
 	movs	r3, #41
 	ldrb	r0, [r5, #15]
 	ldrb	r3, [r4, r3]
 	cmp	r0, r7
-	beq	.LCB10325
-	b	.L1641	@long jump
-.LCB10325:
-	b	.L1644
-.L1690:
+	bne	.L1669
+	b	.L1672
+.L1721:
 	movs	r0, #102
-	ldr	r3, .L1696+32
+	ldr	r3, .L1726+32
 	bl	.L5
-	b	.L1637
-.L1688:
+	b	.L1665
+.L1719:
 	movs	r0, r3
 	bl	REW_undo
 	ldr	r0, [r4, #44]
-	b	.L1630
-.L1691:
+	b	.L1658
+.L1722:
 	ldrh	r0, [r5, #16]
 	cmp	r0, r8
-	beq	.LCB10346
-	b	.L1642	@long jump
-.LCB10346:
-	b	.L1643
-.L1694:
+	beq	.LCB10600
+	b	.L1670	@long jump
+.LCB10600:
+	b	.L1671
+.L1724:
 	cmp	r2, #0
-	bne	.L1627
+	beq	.LCB10606
+	b	.L1655	@long jump
+.LCB10606:
 	movs	r0, #107
-	ldr	r3, .L1696+32
-	bl	.L5
-	b	.L1627
-.L1656:
-	movs	r0, #0
-	b	.L1638
-.L1695:
-	movs	r0, #106
-	ldr	r3, .L1696+32
+	ldr	r3, .L1726+32
 	bl	.L5
 	b	.L1655
-.L1633:
+.L1683:
+	movs	r0, #0
+	b	.L1666
+.L1725:
+	movs	r0, #106
+	ldr	r3, .L1726+32
+	bl	.L5
+	b	.L1682
+.L1661:
 	movs	r3, #0
 	str	r3, [r4, #44]
 	ldrh	r3, [r3]
 	.inst	0xdeff
-.L1697:
+.L1727:
 	.align	2
-.L1696:
+.L1726:
 	.word	gPlaySt
 	.word	gKeyStatusPtr
 	.word	REW_curSequence
@@ -9696,7 +9921,7 @@ REW_handleInput:
 	.global	REW_procScr
 	.section	.rodata.str1.4
 	.align	2
-.LC384:
+.LC387:
 	.ascii	"REW_proc\000"
 	.global	actionDiffTypes
 	.section	.rodata
@@ -9707,7 +9932,7 @@ REW_handleInput:
 REW_procScr:
 	.short	1
 	.short	0
-	.word	.LC384
+	.word	.LC387
 	.short	14
 	.short	0
 	.word	0
