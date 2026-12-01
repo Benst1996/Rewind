@@ -28,14 +28,6 @@ enum {
   
 };
 
-// Rewind entry data.
-// Tracks how a unit's inventory gets reordered.
-// X and Y hold absolute position of unit.
-struct REW_InventoryReorder {
-  /* 00 */ s8 x;
-  /* 01 */ s8 y;
-};
-
 // rewindEntry flags for an REW_InventoryReorder.
 struct REW_ReorderPositions {
   /* 00 */ u8 item1Pos : 3;
@@ -45,27 +37,38 @@ struct REW_ReorderPositions {
   // item5Pos can be inferred.
 };
 
+// Rewind entry data.
+// Tracks how a unit's inventory gets reordered.
+// X and Y hold absolute position of unit.
+struct REW_InventoryReorder {
+  /* 00 */ s8 x;
+  /* 01 */ s8 y;
+};
+
+// tradePositions for a REW_Trade.
+struct REW_TradePositions {
+  /* 00 */ u32 item1Pos : 4;
+  /* 00 */ u32 item2Pos : 4;
+  /* 01 */ u32 item3Pos : 3;
+  /* 01 */ u32 item4Pos : 3;
+  /* 01 */ u32 item5Pos : 3;
+  /* 02 */ u32 item6Pos : 3;
+  /* 02 */ u32 item7Pos : 2;
+  /* 02 */ u32 item8Pos : 2;
+  /* 03 */ u32 item9Pos : 1;
+  // item10Pos can be inferred.
+};
+
+// Rewind entry data.
+// Tracks when units trade.
 struct REW_Trade {
   /* 00 */ s8 xActor;
   /* 01 */ s8 yActor;
   /* 02 */ s8 xTarget;
   /* 03 */ s8 yTarget;
-  /* 04 */ u32 tradePositions;
+  /* 04 */ struct REW_TradePositions positions;
 };
 
-// tradePositions for a REW_Trade.
-struct REW_TradePositions {
-  /* 00 */ u8 item1Pos : 4;
-  /* 00 */ u8 item2Pos : 4;
-  /* 01 */ u8 item3Pos : 3;
-  /* 01 */ u8 item4Pos : 3;
-  /* 01 */ u8 item5Pos : 3;
-  /* 02 */ u8 item6Pos : 3;
-  /* 02 */ u8 item7Pos : 2;
-  /* 02 */ u8 item8Pos : 2;
-  /* 03 */ u8 item9Pos : 1;
-  // item10Pos can be inferred.
-};
 
 // Rewind entry data.
 // Tracks when a unit obtained/lost an item.
@@ -105,8 +108,7 @@ void REW_redoItemRemovedSupply(struct REW_RewindEntry* entry);
 void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry);
 void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry);
 
-void REW_undoTrade(struct REW_RewindEntry* entry);
-void REW_redoTrade(struct REW_RewindEntry* entry);
+void REW_doTrade(struct REW_RewindEntry* entry, bool undo);
 
 void REW_conseqMoveItem(struct Unit* unit, int itemSlot, bool direction);
 void REW_conseqItemObtainedUnit(struct Unit* unit, u16 item, bool wasItemObtainedSuccessfully);

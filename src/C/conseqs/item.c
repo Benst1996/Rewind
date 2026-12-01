@@ -39,9 +39,10 @@ struct REW_ReorderPositions REW_createReorderPositions(u16* inventoryBefore, u16
         // we replace filled slots with special code 0xFFFF.
         inventoryAfterCopy[j] = 0xFFFF;
         
+        // Set item location in transitionMatrix.
         if (i == 0)
           reorderPositions.item1Pos = l;
-        if (i == 1)
+        else if (i == 1)
           reorderPositions.item2Pos = l;
         else if (i == 2)
           reorderPositions.item3Pos = l;
@@ -112,8 +113,76 @@ void REW_reorderInventory(u16* inventory, u16* resultInventory, struct REW_Reord
 // will generate the matrix that can be used to
 // transition from one to the other (REW_TradePositions).
 struct REW_TradePositions REW_createTradePositions(u16* inventoriesBefore, u16* inventoriesAfter) {
+  int i, j, k, l;
+  u16 inventoriesSlotAvailabilityMask = 0;
   struct REW_TradePositions tradePositions = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-  // TODO
+  u16 inventoriesAfterCopy[UNIT_ITEM_COUNT * 2] = {inventoriesAfter[0],
+                                                   inventoriesAfter[1],
+                                                   inventoriesAfter[2],
+                                                   inventoriesAfter[3],
+                                                   inventoriesAfter[4],
+                                                   inventoriesAfter[5],
+                                                   inventoriesAfter[6],
+                                                   inventoriesAfter[7],
+                                                   inventoriesAfter[8],
+                                                   inventoriesAfter[9]};
+  
+  // Build the transitionMatrix (REW_TradePositions).
+  for (i = 0; i < UNIT_ITEM_COUNT * 2; i++) {
+    for (j = 0; j < UNIT_ITEM_COUNT * 2; j++) {
+      
+      // If matching item has been found.
+      if (inventoriesBefore[i] == inventoriesAfterCopy[j]) {
+        
+        // Hard to document how this exactly works.
+        k = 0;
+        l = 0;
+        while (k != j) {
+          
+          // if slot is open.
+          if (!(inventoriesSlotAvailabilityMask & (1 << k)))
+            l++;
+          
+          k++;
+        }
+        
+        inventoriesSlotAvailabilityMask |= (1 << j);
+        
+        // To ensure duplicate items don't throw things off,
+        // we replace filled slots with special code 0xFFFF.
+        inventoriesAfterCopy[j] = 0xFFFF;
+        
+        // Set item location in transitionMatrix.
+        if (i == 0)
+          tradePositions.item1Pos = l;
+        else if (i == 1)
+          tradePositions.item2Pos = l;
+        else if (i == 2)
+          tradePositions.item3Pos = l;
+        else if (i == 3)
+          tradePositions.item4Pos = l;
+        else if (i == 4)
+          tradePositions.item5Pos = l;
+        else if (i == 5)
+          tradePositions.item6Pos = l;
+        else if (i == 6)
+          tradePositions.item7Pos = l;
+        else if (i == 7)
+          tradePositions.item8Pos = l;
+        else if (i == 8)
+          tradePositions.item9Pos = l;
+        
+        break;
+      }
+    }
+    
+    if (j >= (UNIT_ITEM_COUNT * 2)) {
+      // We should only get here if there's X number of some item
+      // in inventoriesBefore and less than X of that item in inventoriesAfter.
+      // FIXME, add debug printing, we're not supposed to get here!
+      return (struct REW_TradePositions){0, 0, 0, 0, 0, 0, 0, 0, 0};
+    }
+  }
  
   return tradePositions;
 }
@@ -121,10 +190,51 @@ struct REW_TradePositions REW_createTradePositions(u16* inventoriesBefore, u16* 
 // Used when two units are trading.
 // Transitions two inventories from before to after or vice versa
 // depending on direction. The resulting inventories are returned
-// via the resultInventory argument (call-by-reference).
+// via the resultInventories argument (call-by-reference).
 void REW_tradeReorderInventories(u16* inventories, u16* resultInventories, struct REW_TradePositions tradePositions, bool direction) {
-  // TODO
+  u16 inventoriesSlotAvailabilityMask = 0;
+  int i, j, k, l;
   
+  // Prepare item location array.
+  int itemPositions[UNIT_ITEM_COUNT * 2] = {tradePositions.item1Pos,
+                                            tradePositions.item2Pos,
+                                            tradePositions.item3Pos,
+                                            tradePositions.item4Pos,
+                                            tradePositions.item5Pos,
+                                            tradePositions.item6Pos,
+                                            tradePositions.item7Pos,
+                                            tradePositions.item8Pos,
+                                            tradePositions.item9Pos,
+                                            0};
+  
+  // Determine new positions of items.
+  for (l = 0; l < UNIT_ITEM_COUNT * 2; l++) {
+  
+    // Hard to document how this exactly works.
+    i = 0;
+    j = itemPositions[l];
+    k = 1;
+    while (true) {
+      
+      if (!(inventoriesSlotAvailabilityMask & k)) {
+        
+        if (j == 0)
+          break;      // Found the inventory slot.
+        else
+          j--;        // Not this inventory slot.
+      }
+      
+      k <<= 1;
+      i++;
+    }
+    
+    inventoriesSlotAvailabilityMask |= k;
+    
+    if (direction == REW_REORDER_PAST)
+      resultInventories[l] = inventories[i];
+    else // REW_REORDER_FUTURE.
+      resultInventories[i] = inventories[l];
+  }
 }
 
 // Undo or redo a reordering of a unit's inventory.
@@ -142,14 +252,18 @@ void REW_doInventoryReorder(struct REW_RewindEntry* entry, bool undo) {
   
   // Sanity checks. These values will not be accepted.
   if (reorderPositions->item1Pos > 4 ||
-      reorderPositions->item3Pos > 2)
+      reorderPositions->item3Pos > 2) {
+    // FIXME. This situation is odd. Add debugprinting!
     return;
+  }
   
   // Find unit.
   unitID = gBmMapUnit[inventoryReorder->y][inventoryReorder->x];
   unit = GetUnit(unitID);
-  if (!UNIT_IS_VALID(unit))
+  if (!UNIT_IS_VALID(unit)) {
+    // FIXME. This situation is odd. Add debugprinting!
     return;
+  }
   
   // Generate unit's new inventory.
   REW_reorderInventory(unit->items, items, *reorderPositions, undo);
@@ -439,14 +553,57 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
   }
 }
 
-// TODO
-void REW_undoTrade(struct REW_RewindEntry* entry) {
+// Undo or redo a trade between two units.
+// bool undo is true if undoing the trade, false if redoing the trade.
+void REW_doTrade(struct REW_RewindEntry* entry, bool undo) {
+  struct REW_Trade* trade;
+  s8 unitID;
+  struct Unit* actor, *target;
+  u16 itemsInput[UNIT_ITEM_COUNT * 2];
+  u16 itemsResult[UNIT_ITEM_COUNT * 2];
+  int i;
   
-}
-
-// TODO
-void REW_redoTrade(struct REW_RewindEntry* entry) {
+  trade = (struct REW_Trade*)entry->data;
   
+  // Sanity checks. These values will not be accepted.
+  if (trade->positions.item1Pos > 9 ||
+      trade->positions.item2Pos > 8 ||
+      trade->positions.item4Pos > 6 ||
+      trade->positions.item5Pos > 5 ||
+      trade->positions.item6Pos > 4 ||
+      trade->positions.item8Pos > 2) {
+    // FIXME. This situation is odd. Add debugprinting!
+    return;
+  }
+  
+  // Find actor.
+  unitID = gBmMapUnit[trade->yActor][trade->xActor];
+  actor = GetUnit(unitID);
+  if (!UNIT_IS_VALID(actor)) {
+    // FIXME. This situation is odd. Add debugprinting!
+    return;
+  }
+  
+  // Find target.
+  unitID = gBmMapUnit[trade->yTarget][trade->xTarget];
+  target = GetUnit(unitID);
+  if (!UNIT_IS_VALID(target)) {
+    // FIXME. This situation is odd. Add debugprinting!
+    return;
+  }
+  
+  // Generate units' new inventory.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++) {
+    itemsInput[i] = actor->items[i];
+    itemsInput[i + UNIT_ITEM_COUNT] = target->items[i];
+  }
+  REW_tradeReorderInventories(itemsInput, itemsResult, trade->positions, undo);
+  
+  // Reorder units' inventories.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++) {
+    actor->items[i] = itemsResult[i];
+    target->items[i] = itemsResult[i + UNIT_ITEM_COUNT];
+  }
 }
 
 // Track when a unit equips a different item.
@@ -878,6 +1035,7 @@ void REW_conseqTradeTrackChanges(struct Unit* actor, struct Unit* target, u16* s
   struct REW_RewindEntry* entry;
   struct REW_Trade* trade;
   bool didInventoriesChange = false;
+  u16 inventoriesAfter[UNIT_ITEM_COUNT * 2];
   int i;
   
   // If snapshot and current inventories are the same, return.
@@ -890,6 +1048,12 @@ void REW_conseqTradeTrackChanges(struct Unit* actor, struct Unit* target, u16* s
   }
   if (!didInventoriesChange)
     return;
+  
+  // Setup inventoriesAfter.
+  for (i = 0; i < UNIT_ITEM_COUNT; i++) {
+    inventoriesAfter[i] = actor->items[i];
+    inventoriesAfter[i + UNIT_ITEM_COUNT] = target->items[i];
+  }
   
   // Create new RewindEntry for REW_CONSEQ_TRADE.
   entry = REW_mallocNewRewindEntry(REW_CONSEQ_TRADE_SIZE);
@@ -905,7 +1069,7 @@ void REW_conseqTradeTrackChanges(struct Unit* actor, struct Unit* target, u16* s
   trade->yTarget = target->yPos;
   
   // Track inventory positions.
-  // TODO
+  trade->positions = REW_createTradePositions(snapshotPtr, inventoriesAfter);
   
   // Align rewindEntry.
   REW_alignEntry();

@@ -82,6 +82,11 @@ void REW_undo(struct REW_RewindSequence* sequence) {
         REW_undoUnitSupplyExchange(entry);
         break;
       
+      // Trading between two units.
+      case REW_CONSEQ_TRADE:
+        REW_doTrade(entry, true);
+        break;
+      
       default:
         break;
     }
@@ -163,6 +168,11 @@ void REW_redo(struct REW_RewindSequence* sequence) {
       // Unit exchanging items with supply.
       case REW_CONSEQ_UNITSUPPLYEXCHANGE:
         REW_redoUnitSupplyExchange(entry);
+        break;
+      
+      // Trading between two units.
+      case REW_CONSEQ_TRADE:
+        REW_doTrade(entry, false);
         break;
       
       default:
