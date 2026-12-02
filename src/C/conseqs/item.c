@@ -1020,6 +1020,10 @@ void REW_conseqSupplyTrackInventoryChanges(struct Unit* unit, u16* snapshotPtr) 
 void REW_conseqTradeWriteSnapshot(struct Unit* actor, struct Unit* target, u16* snapshotPtr) {
   int i;
   
+  // Debug text printing test.
+  //DBG_displayDebugTextBG("Hello Magvel!", 2, 0, 0x3800, 19 * 0x20);
+  DBG_displayDebugTextOBJ("Hello Magvel!", 0x0, 0x48, 0x3000, 9);
+  
   // Take the snapshot.
   // Copy actor's inventory.
   for (i = 0; i < UNIT_ITEM_COUNT; i++)

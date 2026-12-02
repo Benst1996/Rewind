@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "main.h"
 #include "internal.c"
+#include "debug/debug.c"
 #include "actions/actions.c"
 #include "conseqs/conseqs.c"
 #include "save/save.c"
