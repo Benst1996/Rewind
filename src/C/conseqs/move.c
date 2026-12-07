@@ -11,7 +11,8 @@ void REW_undoUnitMove(struct REW_RewindEntry* entry) {
   unitID = gBmMapUnit[unitMove->yAfter][unitMove->xAfter];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_UNDOMOVE_UNIT);
     return;
   }
   
@@ -37,7 +38,8 @@ void REW_redoUnitMove(struct REW_RewindEntry* entry) {
   unitID = gBmMapUnit[unitMove->yBefore][unitMove->xBefore];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REDOMOVE_UNIT);
     return;
   }
   
@@ -110,7 +112,8 @@ void REW_cancelUnitMove(u8 xBefore, u8 yBefore, u8 xAfter, u8 yAfter) {
   // Find the prior unitMove rewindEntry.
   unitMoveEntry = REW_findEntry(REW_curSequence, REW_curSequence->entry, &diffTypes[0], 1);
   if (unitMoveEntry == NULL) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextOBJ("Could not cancel unitMove rewindEntry", 0x0, 0x48, 0x3000, 9);
+    REW_logDebugInfo(REW_DBG_CANCELMOVE);
     return;
   }
   

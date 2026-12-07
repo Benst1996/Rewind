@@ -1,15 +1,15 @@
 #include <stdio.h>
 #include "debug.h"
 
-// To support disabling these functions if the source
-// is lost, the noinline attribute was used so gcc
-// doesn't inline these functions.
-
 // Display "debugText" on background "bgLayer"
 // using char entries at "charEntryOffset" and
 // screen entries at "screenEntryOffset".
-void __attribute__ ((noinline)) DBG_displayDebugTextBG(const char* debugText, int bgLayer, int bgPriority, int charEntryOffset, int screenEntryOffset) {
-  u16* screenEntries = (u16*)((u32)&gBG0TilemapBuffer + bgLayer * 1024 * 2 + screenEntryOffset * 2);
+void DBG_displayDebugTextBG(const char* debugText, int bgLayer, int bgPriority, int charEntryOffset, int screenEntryOffset) {
+  u16* screenEntries;
+  
+  // Nothing to do if debug mode is not active.
+  if (!(REW_debugActive))
+    return;
   
   // Change background layer's priority if requested.
   if (bgPriority != DBG_DONTCHANGEBGPRIORITY)
@@ -19,6 +19,7 @@ void __attribute__ ((noinline)) DBG_displayDebugTextBG(const char* debugText, in
   SetupDebugFontForBG(bgLayer, charEntryOffset);
   
   // Draw text to background.
+  screenEntries = (u16*)((u32)&gBG0TilemapBuffer + bgLayer * 1024 * 2 + screenEntryOffset * 2);
   PrintDebugStringToBG(screenEntries, debugText);
   
   // Play a sound effect.
@@ -29,8 +30,12 @@ void __attribute__ ((noinline)) DBG_displayDebugTextBG(const char* debugText, in
 // Tiles will be loaded at "tileOffset" and palette will
 // be loaded at palID. Sprite will display for an 
 // amount of time before disappearing.
-void __attribute__ ((noinline)) DBG_displayDebugTextOBJ(const char* debugText, u16 oam1, u16 oam0, int tileOffset, int palID) {
+void DBG_displayDebugTextOBJ(const char* debugText, u16 oam1, u16 oam0, int tileOffset, int palID) {
   struct DBG_ObjProcState* proc;
+  
+  // Nothing to do if debug mode is not active.
+  if (!(REW_debugActive))
+    return;
   
   // Setup font. Load characters into sprite VRAM.
   SetupDebugFontForOBJ(tileOffset, palID);

@@ -5,16 +5,17 @@
 
 // Undo a chest being opened.
 void REW_undoChestOpened(struct REW_RewindEntry* entry) {
-  struct REW_ChestOpened* chestOpened = (struct REW_ChestOpened*)entry->data;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)entry->data;
   struct Unit* unit;
   u8 unitID;
   int item;
   
   // Find unit.
-  unitID = gBmMapUnit[chestOpened->y][chestOpened->x];
+  unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_UNDOCHEST_UNIT);
     return;
   }
   
@@ -27,21 +28,22 @@ void REW_undoChestOpened(struct REW_RewindEntry* entry) {
     unit->items[entry->flags] += (1 << 8);
   
   // Close chest.
-  UntriggerMapChange(GetMapChangeIdAt(chestOpened->x, chestOpened->y), 0, NULL);
+  UntriggerMapChange(GetMapChangeIdAt(unitCoords->x, unitCoords->y), 0, NULL);
 }
 
 // Redo a chest being opened.
 void REW_redoChestOpened(struct REW_RewindEntry* entry) {
-  struct REW_ChestOpened* chestOpened = (struct REW_ChestOpened*)entry->data;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)entry->data;
   struct Unit* unit;
   u8 unitID;
   int item;
   
   // Find unit.
-  unitID = gBmMapUnit[chestOpened->y][chestOpened->x];
+  unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REDOCHEST_UNIT);
     return;
   }
   
@@ -54,13 +56,13 @@ void REW_redoChestOpened(struct REW_RewindEntry* entry) {
     unit->items[entry->flags] -= (1 << 8);
   
   // Open chest.
-  TriggerMapChanges(GetMapChangeIdAt(chestOpened->x, chestOpened->y), 0, NULL);
+  TriggerMapChanges(GetMapChangeIdAt(unitCoords->x, unitCoords->y), 0, NULL);
 }
 
 // Track when a unit opens a chest.
 void REW_actionOpenChest(u8 itemSlot) {
   struct REW_RewindEntry* entry;
-  struct REW_ChestOpened* chestOpened;
+  struct REW_UnitCoords* unitCoords;
   
   // If itemSlot is not in [0, 4]
   // force it to be 0.
@@ -68,7 +70,7 @@ void REW_actionOpenChest(u8 itemSlot) {
     itemSlot = 0;
   
   // Create new RewindEntry for UNIT_ACTION_CHEST.
-  entry = REW_mallocNewRewindEntry(REW_ACTION_CHESTOPENED_SIZE);
+  entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITCOORDS_SIZE);
   if (entry == NULL)
     return;
   entry->diffType = UNIT_ACTION_CHEST;
@@ -77,9 +79,9 @@ void REW_actionOpenChest(u8 itemSlot) {
   entry->flags = itemSlot;
   
   // Track X, Y.
-  chestOpened = (struct REW_ChestOpened*)entry->data;
-  chestOpened->x = gActiveUnit->xPos;
-  chestOpened->y = gActiveUnit->yPos;
+  unitCoords = (struct REW_UnitCoords*)entry->data;
+  unitCoords->x = gActiveUnit->xPos;
+  unitCoords->y = gActiveUnit->yPos;
   
   // Align entry.
   REW_alignEntry();

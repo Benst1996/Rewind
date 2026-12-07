@@ -1,0 +1,8 @@
+PUSH
+
+  // Make track 0x64 play R-button info sound
+  // at highest priority so debugprinting is more noticeable.
+  ORG 0x224790
+    WORD 0x857D354
+    
+POP

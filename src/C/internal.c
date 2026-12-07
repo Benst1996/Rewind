@@ -98,6 +98,11 @@ struct REW_RewindEntry* REW_mallocNewRewindEntry(u16 size) {
   // mark rewindSequence for ignoring and return NULL.
   if ((seq->size + REW_ENTRY_BASESIZE + size) > (u16)(u32)(&REW_curSequenceMaxSize)) {
     seq->size = REW_SEQUENCE_LIMIT_REACHED;
+    
+    // Save a value to debugInfo so we can spot this easily.
+    DBG_displayDebugTextOBJ("REW_curSequence is full", 0x0, 0x48, 0x3000, 9);
+    REW_logDebugInfo(REW_DBG_FULLREWINDSEQUENCE);
+    
     return NULL;
   }
   
@@ -132,6 +137,11 @@ bool REW_mallocSize(struct REW_RewindEntry* entry, u16 size) {
   // mark sequence for ignoring and return false.
   if ((seq->size + size) > (u16)(u32)(&REW_curSequenceMaxSize)) {
     seq->size = REW_SEQUENCE_LIMIT_REACHED;
+    
+    // Save a value to debugInfo so we can spot this easily.
+    DBG_displayDebugTextOBJ("REW_curSequence is full", 0x0, 0x48, 0x3000, 9);
+    REW_logDebugInfo(REW_DBG_FULLREWINDSEQUENCE);
+    
     return false;
   }
   
@@ -290,60 +300,6 @@ int REW_isRedoAvailable(struct REW_RewindSequence* sequence) {
   return true;
 }
 
-// Searches unitData for X and Y coordinate difference
-// and returns these (call by reference).
-void REW_getCoordinateDifference(struct REW_UnitChangeData* unitChangeData, u16 size, s8* xDiff, s8* yDiff) {
-  int i = 0;
-  *xDiff = 0;
-  *yDiff = 0;
-  int foundX = false;
-  int foundY = false;
-  
-  while (i * 2 < size) {
-    
-    if (unitChangeData[i].offs == REW_UNITOFFS_X) {
-      *xDiff = (s8)unitChangeData[i].diff;
-      foundX = true;
-    }
-    
-    if (unitChangeData[i].offs == REW_UNITOFFS_Y) {
-      *yDiff = (s8)unitChangeData[i].diff;
-      foundY = true;
-    }
-    
-    if (foundX && foundY)
-      break;
-    
-    i++;
-  }
-}
-
-// Given REW_UnitData, return unitID.
-// Looks for the unitID in the gBmMapUnit.
-// arg size is the size of the unitData.
-u8 REW_getUnitID(struct REW_UnitData* unitData, u16 size, u8 mode) {
-  s8 xDiff = 0;
-  s8 yDiff = 0;
-  
-  // For UNDO we need to apply coordinate difference to
-  // original coordinate before action was taken.
-  if (mode == REW_FINDUNIT_UNDO) {
-    
-    REW_getCoordinateDifference(unitData->unitChangeData, size - REW_ENTRY_UNITDATA_BASESIZE, &xDiff, &yDiff);
-    return gBmMapUnit[unitData->y + yDiff][unitData->x + xDiff];
-  
-  // For REDO we need to use the
-  // original coordinate before action was taken.
-  } else if (mode == REW_FINDUNIT_REDO) {
-
-    return gBmMapUnit[unitData->y][unitData->x];
-    
-  }
-  
-  // You gotta pick between the two modes.
-  return 0;
-}
-
 // Need to hide units again if we:
 //  - undo a de-roofing.
 //  - redo a roofing.
@@ -361,7 +317,7 @@ void REW_hideRoofedUnits() {
 }
 
 // Load unit out of REW_UnitDefData.
-void REW_loadUnit(struct Unit* unit, struct REW_UnitDefData* unitDefData, s8 x, s8 y) {
+void REW_loadUnit(struct Unit* unit, struct REW_UnitDefData* unitDefData, u8 x, u8 y) {
   struct UnitDefinition unitDef;
   int i;
   

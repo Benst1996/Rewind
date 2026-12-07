@@ -14,6 +14,16 @@
 	ORG FreeSpace
 #endif
 
+// Comment this out to disable debug stuff.
+#define DEBUG_ON
+
+ALIGN 4; REW_debugActive:
+#ifdef DEBUG_ON
+  WORD 1        // True
+#else
+  WORD 0        // False
+#endif
+
 // Buffer candidates:
 //  - 0x200 41C8      left oamdata buffer,    during banims room for 0x5800 bytes, otherwise 0x64(?).
 //  - 0x200 99C8      right oamdata buffer,   during banims room for 0x5800 bytes, otherwise 0x910(?).
@@ -51,5 +61,6 @@ POP
 #include "src/menu/menu.event"
 #include "gfx/gfx.event"
 
-// TODO, comment out when done debugging.
-#include "debug/debug.event"
+#ifdef DEBUG_ON
+  #include "debug/debug.event"
+#endif

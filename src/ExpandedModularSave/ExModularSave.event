@@ -70,8 +70,9 @@ gSaveBlockTypeSizeLookup:
 #define EMS_CHUNK_EIDS_PERMANENT 6
 #define EMS_CHUNK_BONUSCLAIMDATA 7
 #define EMS_CHUNK_WMDATA         8
-#define EMS_CHUNK_REWIND_SEQ     9
-#define EMS_CHUNK_REWIND_BUF     10
+#define EMS_CHUNK_REWIND_DBG     9
+#define EMS_CHUNK_REWIND_SEQ     10
+#define EMS_CHUNK_REWIND_BUF     11
 
 // ===========
 // = MODULES =
@@ -190,7 +191,7 @@ gSuspendSaveChunks:
 	DeclSaveChunk($2406, $00C8, MSa_WriteSupplyItems, MSa_ReadSupplyItems)
 	
   // Rewind data.
-  DeclSaveChunk($24CE, $0002, REW_saveActiveUnitMoveOrigin, REW_loadActiveUnitMoveOrigin)
+  DeclSaveChunk($24CE, $0002, 0, 0, EMS_CHUNK_REWIND_DBG)
   DeclSaveChunk($24D0, REW_curSequenceMaxSize, REW_saveCurSequence, REW_loadCurSequence, EMS_CHUNK_REWIND_SEQ)
   DeclSaveChunk($24D0 + REW_curSequenceMaxSize, REW_rewindMaxSize, REW_saveRewind, 0, EMS_CHUNK_REWIND_BUF)
   

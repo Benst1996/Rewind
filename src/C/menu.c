@@ -70,43 +70,64 @@ void REW_initProc(struct REW_ProcState* proc) {
 
 // Draws actor (left unit) name & starts MU.
 void REW_displayActor(struct REW_ProcState* proc, struct REW_RewindEntry* rewindEntry, struct Text* sequenceDesc) {
-  struct Unit* unit = NULL;
+  struct Unit* unit;
   struct Unit referenceUnit;
-  u8 x, y, unitID;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)rewindEntry->data;
+  int i;
+  u8 unitID;
   
   // Check if action is combat.
   if (rewindEntry->diffType == UNIT_ACTION_COMBAT) {
-  
+
     // Check if unit died.
-    if (rewindEntry->flags == REW_UNITDIED_CLEARED) {
+    if ((rewindEntry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_CLEARED) {
       
       // Unit died and got cleared. Create temporary unit instead.
-      REW_loadUnit(&referenceUnit, (struct REW_UnitDefData*)rewindEntry->data, 0, 0);
+      REW_loadUnit(&referenceUnit, (struct REW_UnitDefData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE), 0, 0);
       unit = &referenceUnit;
       
-    } else if ((rewindEntry->flags & REW_UNITDIED_NOCLEAR) == REW_UNITDIED_NOCLEAR) {
+    } else if ((rewindEntry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_NOCLEAR) {
       
-      // Unit died but did not get cleared.
-      unit = GetUnit(rewindEntry->flags & ~REW_UNITDIED_NOCLEAR);
+      // Unit died but did not get cleared. Find unit.
+      // TODO, this might find rescuee first. Handle rescuees!
+      for (i = REW_UNITFACTIONMASK & rewindEntry->flags; i < (REW_UNITFACTIONMASK & rewindEntry->flags) + 0x40; i++) {
+        unit = GetUnit(i);
+        
+        if (!UNIT_IS_VALID(unit))
+          continue;
+        
+        if (unit->xPos == unitCoords->x && unit->yPos == unitCoords->y)
+          break;
+      }
+      
+      // If we can't find unit.
+      if (i >= (REW_UNITFACTIONMASK & rewindEntry->flags) + 0x40) {
+        DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_MENU_ACTOR_KILL_NOCLEAR);
+        return;
+      }
       
     } else {
       
-      // Unit did not die.
-      unit = GetUnit(rewindEntry->flags);
+      // Unit did not die. Find unit.
+      unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
+      unit = GetUnit(unitID);
+      if (!UNIT_IS_VALID(unit)) {
+        DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_MENU_ACTOR_NOKILL);
+        return;
+      }
     }
-    
   } else {
     
-    // For every other action we assume data is
-    // headed by REW_ACTION_REWINDENTRYDATA_HEADER
-    // which means the first two bytes are the unit's coordinates.
-    x = rewindEntry->data[0];
-    y = rewindEntry->data[1];
-    
-    // Find unit.
-    unitID = gBmMapUnit[y][x];
+    // Not a combat action. Find unit.
+    unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
     unit = GetUnit(unitID);
-    
+    if (!UNIT_IS_VALID(unit)) {
+        DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_MENU_ACTOR_OTHER);
+        return;
+      }
   }
   
   u16 name = unit->pCharacterData->nameTextId;
@@ -125,23 +146,53 @@ void REW_displayActor(struct REW_ProcState* proc, struct REW_RewindEntry* rewind
 // Draws target (right unit) name & starts MU.
 // If obstacle, draw obstacle name.
 void REW_displayTarget(struct REW_ProcState* proc, struct REW_RewindEntry* rewindEntry, struct Text* sequenceDesc) {
-  struct Unit* unit = GetUnit(rewindEntry->flags);
+  struct Unit* unit;
   struct Unit referenceUnit;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)rewindEntry->data;
+  int i;
+  u8 unitID;
   
   // Check if target is unit or obstacle.
   if (rewindEntry->diffType == UNIT_ACTION_COMBAT) {
     // Target is unit.
     
     // Check if unit died.
-    if (rewindEntry->flags == REW_UNITDIED_CLEARED) {
+    if ((rewindEntry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_CLEARED) {
       
       // Unit died and got cleared. Create temporary unit instead.
-      REW_loadUnit(&referenceUnit, (struct REW_UnitDefData*)rewindEntry->data, 0, 0);
+      REW_loadUnit(&referenceUnit, (struct REW_UnitDefData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE), 0, 0);
       unit = &referenceUnit;
-    } else if ((rewindEntry->flags & REW_UNITDIED_NOCLEAR) == REW_UNITDIED_NOCLEAR) {
+      
+    } else if ((rewindEntry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_NOCLEAR) {
     
       // Unit died but did not get cleared.
-      unit = GetUnit(rewindEntry->flags & ~REW_UNITDIED_NOCLEAR);
+      // TODO, this might find rescuee first. Handle rescuees!
+      for (i = REW_UNITFACTIONMASK & rewindEntry->flags; i < (REW_UNITFACTIONMASK & rewindEntry->flags) + 0x40; i++) {
+        unit = GetUnit(i);
+        
+        if (!UNIT_IS_VALID(unit))
+          continue;
+        
+        if (unit->xPos == unitCoords->x && unit->yPos == unitCoords->y)
+          break;
+      }
+      
+      // If we can't find unit.
+      if (i >= (REW_UNITFACTIONMASK & rewindEntry->flags) + 0x40) {
+        DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_MENU_TARGET_KILL_NOCLEAR);
+        return;
+      }
+    } else {
+      
+      // Unit did not die. Find unit.
+      unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
+      unit = GetUnit(unitID);
+      if (!UNIT_IS_VALID(unit)) {
+        DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_MENU_TARGET_NOKILL);
+        return;
+      }
     }
     
     u16 name = unit->pCharacterData->nameTextId;
@@ -306,8 +357,8 @@ void REW_uiDrawActionText(struct REW_ProcState* proc) {
         default:
           if (actionNotRecognised) {
             // Action was not recognised by this display function.
-            // FIXME, add debug printing, we're not supposed to get here!
-            ;
+            DBG_displayDebugTextBG("Could not recognise action", 2, 0, 0x3800, 19 * 0x20);
+            REW_logDebugInfo(REW_DBG_UNRECOGNIZEDACTION);
           }
       }
       
@@ -483,6 +534,9 @@ void REW_handleInput(struct REW_ProcState* proc) {
         
         // Redo this sequence.
         REW_redo(proc->curSequence);
+        
+        // Refresh units.
+        RefreshEntityBmMaps();
       }
       
       // If any partial actions had been taken

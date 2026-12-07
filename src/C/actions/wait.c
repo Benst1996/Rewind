@@ -5,15 +5,16 @@
 
 // Undo a unit waiting.
 void REW_undoWait(struct REW_RewindEntry* entry) {
-  struct REW_Wait* wait = (struct REW_Wait*)entry->data;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)entry->data;
   struct Unit* unit;
   u8 unitID;
   
   // Find unit.
-  unitID = gBmMapUnit[wait->y][wait->x];
+  unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_UNDOWAIT_UNIT);
     return;
   }
   
@@ -23,15 +24,16 @@ void REW_undoWait(struct REW_RewindEntry* entry) {
 
 // Redo a unit waiting.
 void REW_redoWait(struct REW_RewindEntry* entry) {
-  struct REW_Wait* wait = (struct REW_Wait*)entry->data;
+  struct REW_UnitCoords* unitCoords = (struct REW_UnitCoords*)entry->data;
   struct Unit* unit;
   u8 unitID;
   
   // Find unit.
-  unitID = gBmMapUnit[wait->y][wait->x];
+  unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REDOWAIT_UNIT);
     return;
   }
   
@@ -44,7 +46,7 @@ void REW_redoWait(struct REW_RewindEntry* entry) {
 // have been tracked yet for this sequence.
 void REW_actionWait(u8 x, u8 y) {
   struct REW_RewindEntry* entry;
-  struct REW_Wait* wait;
+  struct REW_UnitCoords* unitCoords;
   
   // Iterate over sequence and search for an action.
   // If no action present, "wait" will be added as the action.
@@ -64,15 +66,15 @@ void REW_actionWait(u8 x, u8 y) {
   
   // No action in sequence.
   // Create new RewindEntry for UNIT_ACTION_WAIT.
-  entry = REW_mallocNewRewindEntry(REW_ACTION_WAIT_SIZE);
+  entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITCOORDS_SIZE);
   if (entry == NULL)
     return;
   entry->diffType = UNIT_ACTION_WAIT;
   
   // Track unit's X, Y.
-  wait = (struct REW_Wait*)entry->data;
-  wait->x = x;
-  wait->y = y;
+  unitCoords = (struct REW_UnitCoords*)entry->data;
+  unitCoords->x = x;
+  unitCoords->y = y;
   
   // Align entry.
   REW_alignEntry();

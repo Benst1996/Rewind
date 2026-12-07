@@ -22,11 +22,6 @@
 
 PUSH
   
-  // Make track 0x64 play R-button info sound
-  // at highest priority so debugprinting is more noticeable.
-  ORG 0x224790
-    WORD 0x857D354
-  
   // Enable convoy everywhere.
   ORG 0x3161C
   SHORT 0x2001      // mov r0, #0x1

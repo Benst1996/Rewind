@@ -6,8 +6,8 @@
 enum {
   
   // Sizes.
-  REW_ENTRY_PHASECHANGEDATA_BASESIZE = 0,
-  REW_PHASECHANGEBUFFER_ENTRYSIZE = 8,      // Preferably a power of 2.
+  REW_ENTRY_PHASECHANGEDATA_BASESIZE =        0,
+  REW_PHASECHANGEBUFFER_ENTRYSIZE =           8,      // Preferably a power of 2.
   
   // REW_RewindPhaseChangeData.flags.
   REW_PHASE_PRE_ALLY =    0x0,

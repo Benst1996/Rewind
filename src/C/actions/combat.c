@@ -49,27 +49,35 @@ void REW_undoCombat(struct REW_RewindEntry* entry) {
   struct Unit* unit;
   struct Unit* supporterUnit;
   struct Trap* trap;
-  struct REW_UnitData* unitData = NULL;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitDefData* unitDefData = NULL;
+  struct REW_UnitChangeData* unitChangeData = NULL;
   u8* unitArr;
   int i, unitSupporterCount, unitSupporterIndex;
-  int changeCount = entry->size - (REW_ENTRY_BASESIZE + REW_ENTRY_UNITDATA_BASESIZE);
+  int changeCount = entry->size - (REW_ENTRY_BASESIZE + REW_ENTRY_UNITCOORDS_SIZE);
   
   // Check if unit died.
-  if (entry->flags == REW_UNITDIED_CLEARED) {
+  if ((entry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_CLEARED) {
     
     // Unit died and got cleared.
-    // entry->data is REW_UnitDefData format followed by REW_UnitData format.
+    // entry->data is REW_UnitCoords followed by REW_UnitDefData followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    unitDefData = (struct REW_UnitDefData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
+    unitChangeData = (struct REW_UnitChangeData*)((u32)unitDefData + REW_ENTRY_UNITDEFDATA_SIZE);
+    
     // Re-load unit.
-    unit = GetFreeUnit(((struct REW_UnitDefData*)entry->data)->allegiance << 6);
+    unit = GetFreeUnit(unitDefData->allegiance << 6);
+    if (unit == NULL) {
+      DBG_displayDebugTextBG("Could not find free unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_UNDOCOMBAT_KILL_CLEAR);
+      return;
+    }
     
     // Store index, as it'll be cleared.
     i = unit->index;
     
-    // Data after REW_UnitDefData is REW_UnitData.
-    unitData = (struct REW_UnitData*)(entry->data + REW_ENTRY_UNITDEFDATA_SIZE);
-    
     // Load unit from unitDefData.
-    REW_loadUnit(unit, (struct REW_UnitDefData*)entry->data, unitData->x, unitData->y);
+    REW_loadUnit(unit, unitDefData, unitCoords->x, unitCoords->y);
     
     // Re-set index, as it got cleared.
     unit->index = i;
@@ -77,22 +85,33 @@ void REW_undoCombat(struct REW_RewindEntry* entry) {
     // Also set exp to -1 as clear-on-death units don't gain exp.
     unit->exp = 0xFF;
     
-    // REW_UnitDefData are not unitData, so remove from changeCount.
+    // REW_UnitDefData are not unitChangeData, so remove from changeCount.
     changeCount -= REW_ENTRY_UNITDEFDATA_SIZE;
     
-  } else if ((entry->flags & REW_UNITDIED_NOCLEAR) == REW_UNITDIED_NOCLEAR) {
+  } else if ((entry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_NOCLEAR) {
     
     // Unit died but did not get cleared.
-    // entry->data is supporter values followed by REW_UnitData format.
+    // entry->data is REW_UnitCoords followed by supporter values followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    // Supports size is unknown at this time.
+    
     // Find unit.
-    //
-    // Location of unitData is unknown due to the variable size of unitSupporterCount.
-    // Therefore, to find unit, we use entry->flags which stores the unitID.
-    // As the unit doesn't get cleared (we assume they won't in the future either)
-    // the unitID should be safe to re-use. Orson leaves the party in vanilla FE8,
-    // but he does that at the end of a chapter not during a chapter, so we should be safe.
-    unit = GetUnit(entry->flags & ~REW_UNITDIED_NOCLEAR);
-    if (!UNIT_IS_VALID(unit)) return;
+    // TODO, this might find rescuee first. Handle rescuees!
+    for (i = REW_UNITFACTIONMASK & entry->flags; i < (REW_UNITFACTIONMASK & entry->flags) + 0x40; i++) {
+      unit = GetUnit(i);
+      
+      if (!UNIT_IS_VALID(unit))
+        continue;
+      
+      if (unit->xPos == unitCoords->x && unit->yPos == unitCoords->y)
+        break;
+    }
+    
+    if (i >= (REW_UNITFACTIONMASK & entry->flags) + 0x40) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_UNDOCOMBAT_KILL_NOCLEAR);
+      return;
+    }
       
     // Re-set supports.
     unitSupporterCount = GetUnitSupporterCount(unit);
@@ -103,31 +122,30 @@ void REW_undoCombat(struct REW_RewindEntry* entry) {
         continue;
       
       unitSupporterIndex = GetUnitSupporterNum(supporterUnit, unit->pCharacterData->number);
-      supporterUnit->supports[unitSupporterIndex] = entry->data[i];
-      unit->supports[i] = entry->data[i];   // Main unit's supports also got cleared.
+      supporterUnit->supports[unitSupporterIndex] = entry->data[i + REW_ENTRY_UNITCOORDS_SIZE];
+      unit->supports[i] = entry->data[i + REW_ENTRY_UNITCOORDS_SIZE];     // Main unit's supports also got cleared.
     }
     
-    // Data after supports is REW_UnitData.
-    unitData = (struct REW_UnitData*)(entry->data + unitSupporterCount);
-    
-    // Place unit where they were after moving.
-    unit->xPos = unitData->x;
-    unit->yPos = unitData->y;
+    // Data after supports is REW_UnitChangeData.
+    unitChangeData = (struct REW_UnitChangeData*)(entry->data + REW_ENTRY_UNITCOORDS_SIZE + unitSupporterCount);
     
     // support array is not unitChangeData, so remove from changeCount.
     changeCount -= unitSupporterCount;
   
   } else {
     
-    // Unit did not die. entry->data is in REW_UnitData format.
-    unitData = (struct REW_UnitData*)entry->data;
+    // Unit did not die. entry->data is REW_UnitCoords followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
     
     // Find unit.
-    unitID = REW_getUnitID(unitData,
-                           entry->size - REW_ENTRY_BASESIZE,
-                           REW_FINDUNIT_UNDO);
+    unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
     unit = GetUnit(unitID);
-    if (!UNIT_IS_VALID(unit)) return;
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_UNDOCOMBAT_NOKILL);
+      return;
+    }
   }
   
   // Change is offs and diff, so size / 2.
@@ -137,30 +155,30 @@ void REW_undoCombat(struct REW_RewindEntry* entry) {
   unitArr = (u8*)unit;
   for (int i = 0; i < changeCount; i++) {
     
-    if (unitData->unitChangeData[i].offs < REW_UNITSIZE) {
+    if (unitChangeData[i].offs < REW_UNITSIZE) {
       
       // If unit is riding ballista, alter relevant trap struct.
-      if (unitData->unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_ID) {
+      if (unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_ID) {
         unit->ballistaIndex = 0;    // Sometimes ballista-index is not cleared on unit-death.
 
-        trap = GetTrap((unitArr[unitData->unitChangeData[i].offs] - unitData->unitChangeData[i].diff) & 0xFF);
+        trap = GetTrap((unitArr[unitChangeData[i].offs] - unitChangeData[i].diff) & 0xFF);
         SetBallistaOccupied(trap);
         trap->xPos = unit->xPos;
         trap->yPos = unit->yPos;
       }
       
       // Undo generic changes applied to unit due to combat.
-      unitArr[unitData->unitChangeData[i].offs] -= unitData->unitChangeData[i].diff;
+      unitArr[unitChangeData[i].offs] -= unitChangeData[i].diff;
     
-    } else if (unitData->unitChangeData[i].offs < (REW_UNITOFFS_BWL + REW_BWLSIZE)) {
+    } else if (unitChangeData[i].offs < (REW_UNITOFFS_BWL + REW_BWLSIZE)) {
       
       // Undo BWL-data change.
-      ((u8*)GetPidStats(unit->pCharacterData->number))[unitData->unitChangeData[i].offs - REW_UNITOFFS_BWL] -= unitData->unitChangeData[i].diff;
+      ((u8*)GetPidStats(unit->pCharacterData->number))[unitChangeData[i].offs - REW_UNITOFFS_BWL] -= unitChangeData[i].diff;
     
-    } else if (unitData->unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_USES) {
+    } else if (unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_USES) {
       
       // Undo/Incr. ballista uses.
-      GetTrap(unit->ballistaIndex)->data[TRAP_EXTDATA_BLST_ITEMUSES] -= unitData->unitChangeData[i].diff;
+      GetTrap(unit->ballistaIndex)->data[TRAP_EXTDATA_BLST_ITEMUSES] -= unitChangeData[i].diff;
     }
   }
   
@@ -173,70 +191,78 @@ void REW_redoCombat(struct REW_RewindEntry* entry) {
   u8 unitID = 0;
   struct Unit* unit;
   struct Trap* trap;
-  struct REW_UnitData* unitData = NULL;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitChangeData* unitChangeData = NULL;
   u8* unitArr;
   int unitSupporterCount;
-  int changeCount = entry->size - (REW_ENTRY_BASESIZE + REW_ENTRY_UNITDATA_BASESIZE);
+  int changeCount = entry->size - (REW_ENTRY_BASESIZE + REW_ENTRY_UNITCOORDS_SIZE);
   
   // Check if unit died.
-  if (entry->flags == REW_UNITDIED_CLEARED) {
+  if ((entry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_CLEARED) {
     
     // Unit died and got cleared.
-    // entry->data is REW_UnitDefData format followed by REW_UnitData format.
-    unitData = (struct REW_UnitData*)(entry->data + REW_ENTRY_UNITDEFDATA_SIZE);
+    // entry->data is REW_UnitCoords followed by REW_UnitDefData followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    unitChangeData = (struct REW_UnitChangeData*)(entry->data + REW_ENTRY_UNITCOORDS_SIZE + REW_ENTRY_UNITDEFDATA_SIZE);
     
-    // Clear unit.
-    unit = GetUnit(gBmMapUnit[unitData->y][unitData->x]);
-    if (unit != NULL) {
-      
-      // Mark unit slot as available.
-      unit->pCharacterData = NULL;
+    // Find unit.
+    unit = GetUnit(gBmMapUnit[unitCoords->y][unitCoords->x]);
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_REDOCOMBAT_KILL_CLEAR);
+      return;
     }
     
+    // Mark unit slot as available.
+    unit->pCharacterData = NULL;
+    
     // Clear unit from unitMap.
-    gBmMapUnit[unitData->y][unitData->x] = 0;
+    gBmMapUnit[unitCoords->y][unitCoords->x] = 0;
     
     // REW_UnitDefData are not unitChangeData, so remove from changeCount.
     changeCount -= REW_ENTRY_UNITDEFDATA_SIZE;
     
-  } else if ((entry->flags & REW_UNITDIED_NOCLEAR) == REW_UNITDIED_NOCLEAR) {
+  } else if ((entry->flags & REW_UNITDEATHMASK) == REW_UNITDIED_NOCLEAR) {
     
     // Unit died but did not get cleared.
-    // entry->data is supporter values followed by REW_UnitData format.
+    // entry->data is REW_UnitCoords followed by supporter values followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    
     // Find unit.
-    //
-    // Location of unitData is unknown due to the variable size of unitSupporterCount.
-    // Therefore, to find unit, we use entry->flags which stores the unitID.
-    // As the unit doesn't get cleared (we assume they won't in the future either)
-    // the unitID should be safe to re-use. Orson leaves the party in vanilla FE8,
-    // but he does that at the end of a chapter not during a chapter, so we should be safe.
-    unit = GetUnit(entry->flags & ~REW_UNITDIED_NOCLEAR);
-    if (!UNIT_IS_VALID(unit)) return;
+    unit = GetUnit(gBmMapUnit[unitCoords->y][unitCoords->x]);
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_REDOCOMBAT_KILL_NOCLEAR);
+      return;
+    }
     
     // Clear supports.
     InitUnitsupports(unit);
     unitSupporterCount = GetUnitSupporterCount(unit);
     
     // Data after supports is REW_UnitChangeData.
-    unitData = (struct REW_UnitData*)(entry->data + unitSupporterCount);
+    unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE + unitSupporterCount);
     
     // Clear unit from unitMap.
-    gBmMapUnit[unitData->y][unitData->x] = 0;
+    gBmMapUnit[unitCoords->y][unitCoords->x] = 0;
     
     // support array is not unitChangeData, so remove from changeCount.
     changeCount -= unitSupporterCount;
   
   } else {
     
-    // Unit did not die. entry->data is in REW_UnitData format.
-    unitData = (struct REW_UnitData*)entry->data;
+    // Unit did not die. entry->data is REW_UnitCoords followed by REW_UnitChangeData.
+    unitCoords = (struct REW_UnitCoords*)entry->data;
+    unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
     
     // Find unit.
-    unitID = REW_getUnitID(unitData,
-                           entry->size - REW_ENTRY_BASESIZE,
-                           REW_FINDUNIT_REDO);
+    unitID = gBmMapUnit[unitCoords->y][unitCoords->x];
     unit = GetUnit(unitID);
-    if (!UNIT_IS_VALID(unit)) return;
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_REDOCOMBAT_NOKILL);
+      return;
+    }
   }
   
   // Change is offs and diff, so size / 2.
@@ -246,10 +272,10 @@ void REW_redoCombat(struct REW_RewindEntry* entry) {
   unitArr = (u8*)unit;
   for (int i = 0; i < changeCount; i++) {
     
-    if (unitData->unitChangeData[i].offs < REW_UNITSIZE) {
+    if (unitChangeData[i].offs < REW_UNITSIZE) {
       
       // If unit is riding ballista, alter relevant trap struct.
-      if (unitData->unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_ID) {
+      if (unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_ID) {
         trap = GetTrap(unit->ballistaIndex);
         
         if (GetUnitCurrentHp(unit) == 0)
@@ -260,17 +286,17 @@ void REW_redoCombat(struct REW_RewindEntry* entry) {
       }
       
       // Redo generic changes applied to unit due to combat.
-      unitArr[unitData->unitChangeData[i].offs] += unitData->unitChangeData[i].diff;
+      unitArr[unitChangeData[i].offs] += unitChangeData[i].diff;
     
-    } else if (unitData->unitChangeData[i].offs < (REW_UNITOFFS_BWL + REW_BWLSIZE)) {
+    } else if (unitChangeData[i].offs < (REW_UNITOFFS_BWL + REW_BWLSIZE)) {
       
       // Redo BWL-data change.
-      ((u8*)GetPidStats(unit->pCharacterData->number))[unitData->unitChangeData[i].offs - REW_UNITOFFS_BWL] += unitData->unitChangeData[i].diff;
+      ((u8*)GetPidStats(unit->pCharacterData->number))[unitChangeData[i].offs - REW_UNITOFFS_BWL] += unitChangeData[i].diff;
     
-    } else if (unitData->unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_USES) {
+    } else if (unitChangeData[i].offs == REW_UNITOFFS_BALLISTA_USES) {
       
       // Redo/Decr. ballista uses.
-      GetTrap(unit->ballistaIndex)->data[TRAP_EXTDATA_BLST_ITEMUSES] += unitData->unitChangeData[i].diff;
+      GetTrap(unit->ballistaIndex)->data[TRAP_EXTDATA_BLST_ITEMUSES] += unitChangeData[i].diff;
     }
   }
 }
@@ -368,8 +394,8 @@ struct UnitUsageStats REW_applyBWLChanges(struct BattleUnit* bu) {
 
 // Store unit's changes resulting from combat which unit survived.
 //
-// REW_RewindEntry.data[] is an
-// array of REW_UnitChangeData which are byte-pairs of the form:
+// REW_RewindEntry.data[] is REW_UnitCoords followed by
+// an array of REW_UnitChangeData which are byte-pairs of the form:
 //  - byte offset. Apply diff to Unit + this offset.
 //  - byte diff. Subtract diff from value at offset when undoing, add when redoing.
 void REW_storeCombatData(struct Unit* unit,
@@ -385,10 +411,11 @@ void REW_storeCombatData(struct Unit* unit,
   u8 diff;
   int i;
   int changeIdx = 0;
-  struct REW_UnitData* unitData = NULL;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitChangeData* unitChangeData;
   
-  // Unit survived, indicate by setting flags to unitID.
-  rewindEntry->flags = unit->index;
+  // Unit survived.
+  rewindEntry->flags = REW_UNITALIVE | UNIT_FACTION(unit);
   
   // Apply corrections first. Based on UpdateUnitFromBattle, 0x802C1EC.
   CpuCopy16(bu, &buCopy, REW_UNITSIZE);
@@ -426,15 +453,16 @@ void REW_storeCombatData(struct Unit* unit,
   //  - unitState postCombat.
   buCopy.state |= postCombatStateMask;
   
-  // Allocate space for unitData.
+  // Allocate space for combat data (x and y).
   // Return if no space available.
-  if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITDATA_BASESIZE))
+  if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCOORDS_SIZE))
     return;
+  unitCoords = (struct REW_UnitCoords*)rewindEntry->data;
+  unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
   
   //  - X and Y position.
-  unitData = (struct REW_UnitData*)rewindEntry->data;
-  unitData->x = unit->xPos;
-  unitData->y = unit->yPos;
+  unitCoords->x = unit->xPos;
+  unitCoords->y = unit->yPos;
   
   // Now store changes of unit.
   //  - Generic changes.
@@ -446,8 +474,8 @@ void REW_storeCombatData(struct Unit* unit,
       if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
         return;
       
-      unitData->unitChangeData[changeIdx].offs = i;
-      unitData->unitChangeData[changeIdx].diff = diff;
+      unitChangeData[changeIdx].offs = i;
+      unitChangeData[changeIdx].diff = diff;
       changeIdx += 1;
     }
   }
@@ -465,8 +493,8 @@ void REW_storeCombatData(struct Unit* unit,
         if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
           return;
         
-        unitData->unitChangeData[changeIdx].offs = REW_UNITOFFS_BWL + i;
-        unitData->unitChangeData[changeIdx].diff = diff;
+        unitChangeData[changeIdx].offs = REW_UNITOFFS_BWL + i;
+        unitChangeData[changeIdx].diff = diff;
         changeIdx += 1;
       }
     }
@@ -481,8 +509,8 @@ void REW_storeCombatData(struct Unit* unit,
       if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
         return;
       
-      unitData->unitChangeData[changeIdx].offs = REW_UNITOFFS_BALLISTA_USES;
-      unitData->unitChangeData[changeIdx].diff = diff;
+      unitChangeData[changeIdx].offs = REW_UNITOFFS_BALLISTA_USES;
+      unitChangeData[changeIdx].diff = diff;
       changeIdx += 1;
     }
   }
@@ -496,17 +524,17 @@ void REW_storeCombatData(struct Unit* unit,
 // from the current unit before they get cleared.
 //
 // If the dead unit doesn't get cleared REW_RewindEntry.data[] contains:
+//  - REW_UnitCoords.
 //  - support values of unit's allies. These need to be re-set
 //    when undoing death, and unset when redoing death.
-//  - an instance of REW_UnitData. This will contain the X and Y
-//    of the unitDefinition and an array of unitChangeData
-//    which tracks the data that differs between loaded unit and
-//    unit to be cleared.
+//  - an array of REW_UnitChangeData which tracks the data
+//    that differs between loaded unit and unit to be cleared.
 //
 // If the dead unit does get cleared REW_RewindEntry.data[] contains:
+//  - REW_UnitCoords.
 //  - an instance of REW_UnitDefData. This will form
 //    the unitDefinition from which unit will be loaded.
-//  - an instance of REW_UnitData.
+//  - an array of REW_UnitChangeData.
 void REW_storeCombatDataDead(struct Unit* unit,
                              struct BattleUnit* bu,
                              u32 postCombatStateMask,
@@ -519,26 +547,33 @@ void REW_storeCombatDataDead(struct Unit* unit,
   u8 diff;
   struct Unit referenceUnit;
   struct Unit* supporterUnit;
-  struct REW_UnitData* unitData = NULL;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitChangeData* unitChangeData = NULL;
   struct REW_UnitDefData* unitDefData = (struct REW_UnitDefData*)rewindEntry->data;
-  u8* supports = (u8*)rewindEntry->data;
+  u8* supports;
   
   // Confirm unit that died will be cleared from UnitArrray.
   // Based on UnitKill, 080183FC.
   if ((UNIT_FACTION(unit) == FACTION_BLUE) && (!UNIT_IS_PHANTOM(unit))) {
     
     // Unit won't get cleared.
-    rewindEntry->flags = unit->index | REW_UNITDIED_NOCLEAR;
+    rewindEntry->flags = UNIT_FACTION(unit) | REW_UNITDIED_NOCLEAR;
     
     // Track supports. These will be cleared post-death.
     unitSupporterCount = GetUnitSupporterCount(unit);
     
-    // Allocate space for support values and unitData.
+    // Allocate space for x, y and support values.
     // Return if no space available.
-    if (!REW_mallocSize(rewindEntry, unitSupporterCount + REW_ENTRY_UNITDATA_BASESIZE))
+    if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCOORDS_SIZE + unitSupporterCount))
       return;
     
+    // Set unit x and y.
+    unitCoords = (struct REW_UnitCoords*)rewindEntry->data;
+    unitCoords->x = unit->xPos;
+    unitCoords->y = unit->yPos;
+    
     // Track supports.
+    supports = (u8*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
     for (i = 0; i < unitSupporterCount; i++) {
       
       supporterUnit = GetUnitSupporterUnit(unit, i);
@@ -549,10 +584,8 @@ void REW_storeCombatDataDead(struct Unit* unit,
       supports[i] = supporterUnit->supports[unitSupporterIndex];
     }
     
-    // Set unitData to be after supports.
-    unitData = (struct REW_UnitData*)((u32)supports + unitSupporterCount);
-    unitData->x = unit->xPos;
-    unitData->y = unit->yPos;
+    // Set unitChangeData to be after supports.
+    unitChangeData = (struct REW_UnitChangeData*)((u32)supports + unitSupporterCount);
     
     // Copy unit.
     CpuCopy32(unit, &referenceUnit, REW_UNITSIZE);
@@ -567,17 +600,20 @@ void REW_storeCombatDataDead(struct Unit* unit,
   } else {
     
     // Unit will get cleared.
-    rewindEntry->flags = REW_UNITDIED_CLEARED;
+    rewindEntry->flags = UNIT_FACTION(unit) | REW_UNITDIED_CLEARED;
     
-    // Allocate space for unitDefData and unitData.
-    // Return if no space available.
-    if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITDEFDATA_SIZE + REW_ENTRY_UNITDATA_BASESIZE))
+    // Allocate space for x, y and unitDefData.
+    if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCOORDS_SIZE + REW_ENTRY_UNITDEFDATA_SIZE))
       return;
     
-    // Set unitData to be after unitDefData.
-    unitData = (struct REW_UnitData*)((u32)unitDefData + (u32)REW_ENTRY_UNITDEFDATA_SIZE);
-    unitData->x = unit->xPos;
-    unitData->y = unit->yPos;
+    // Set unit x and y.
+    unitCoords = (struct REW_UnitCoords*)rewindEntry->data;
+    unitCoords->x = unit->xPos;
+    unitCoords->y = unit->yPos;
+    
+    // Set unitDefData before unitChangeData, after x and y.
+    unitDefData = (struct REW_UnitDefData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
+    unitChangeData = (struct REW_UnitChangeData*)((u32)unitDefData + REW_ENTRY_UNITDEFDATA_SIZE);
     
     // Build unitDefData.
     unitDefData->charIndex =          unit->pCharacterData->number;
@@ -610,8 +646,8 @@ void REW_storeCombatDataDead(struct Unit* unit,
       if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
         return;
       
-      unitData->unitChangeData[changeIdx].offs = i;
-      unitData->unitChangeData[changeIdx].diff = diff;
+      unitChangeData[changeIdx].offs = i;
+      unitChangeData[changeIdx].diff = diff;
       changeIdx += 1;
     }
   }
@@ -629,8 +665,8 @@ void REW_storeCombatDataDead(struct Unit* unit,
         if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
           return;
         
-        unitData->unitChangeData[changeIdx].offs = REW_UNITOFFS_BWL + i;
-        unitData->unitChangeData[changeIdx].diff = diff;
+        unitChangeData[changeIdx].offs = REW_UNITOFFS_BWL + i;
+        unitChangeData[changeIdx].diff = diff;
         changeIdx += 1;
       }
     }
@@ -645,8 +681,8 @@ void REW_storeCombatDataDead(struct Unit* unit,
       if (!REW_mallocSize(rewindEntry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE))
         return;
       
-      unitData->unitChangeData[changeIdx].offs = REW_UNITOFFS_BALLISTA_USES;
-      unitData->unitChangeData[changeIdx].diff = diff;
+      unitChangeData[changeIdx].offs = REW_UNITOFFS_BALLISTA_USES;
+      unitChangeData[changeIdx].diff = diff;
       changeIdx += 1;
     }
   }

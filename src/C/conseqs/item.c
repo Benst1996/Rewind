@@ -56,7 +56,10 @@ struct REW_ReorderPositions REW_createReorderPositions(u16* inventoryBefore, u16
     if (j >= UNIT_ITEM_COUNT) {
       // We should only get here if there's X number of some item
       // in inventoryBefore and less than X of that item in inventoryAfter.
-      // FIXME, add debug printing, we're not supposed to get here!
+      DBG_displayDebugTextBG("inventoryReorder failed", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_REORDERFAILED);
+      
+      // Return a default value.
       return (struct REW_ReorderPositions){0, 0, 0, 0};
     }
   }
@@ -179,7 +182,10 @@ struct REW_TradePositions REW_createTradePositions(u16* inventoriesBefore, u16* 
     if (j >= (UNIT_ITEM_COUNT * 2)) {
       // We should only get here if there's X number of some item
       // in inventoriesBefore and less than X of that item in inventoriesAfter.
-      // FIXME, add debug printing, we're not supposed to get here!
+      DBG_displayDebugTextBG("tradeReorder failed", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_TRADEREORDERFAILED);
+      
+      // Return a default value.
       return (struct REW_TradePositions){0, 0, 0, 0, 0, 0, 0, 0, 0};
     }
   }
@@ -253,7 +259,9 @@ void REW_doInventoryReorder(struct REW_RewindEntry* entry, bool undo) {
   // Sanity checks. These values will not be accepted.
   if (reorderPositions->item1Pos > 4 ||
       reorderPositions->item3Pos > 2) {
-    // FIXME. This situation is odd. Add debugprinting!
+        
+    DBG_displayDebugTextBG("inventoryReorder values corrupted", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REORDERCORRUPTED);
     return;
   }
   
@@ -261,7 +269,8 @@ void REW_doInventoryReorder(struct REW_RewindEntry* entry, bool undo) {
   unitID = gBmMapUnit[inventoryReorder->y][inventoryReorder->x];
   unit = GetUnit(unitID);
   if (!UNIT_IS_VALID(unit)) {
-    // FIXME. This situation is odd. Add debugprinting!
+    DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_DOREORDER_UNIT);
     return;
   }
   
@@ -311,7 +320,8 @@ void REW_undoItemObtainedSupply(struct REW_RewindEntry* entry) {
   
   // Couldn't find item in convoy.
   if (index == -1) {
-    // FIXME. This situation is odd. Add debugprinting!
+    DBG_displayDebugTextBG("Could not find item in supply", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_UNDOITEMOBTAINEDSUPPLY_ITEM);
     return;
   }
   
@@ -349,7 +359,8 @@ void REW_redoItemObtainedUnit(struct REW_RewindEntry* entry) {
   // Can't re-add item if inventory is full.
   itemCount = GetUnitItemCount(unit);
   if (itemCount >= UNIT_ITEM_COUNT) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Could not add item; Inventory full", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REDOITEMOBTAINEDUNIT_FULL);
     return;
   }
   
@@ -374,9 +385,8 @@ void REW_redoItemObtainedSupply(struct REW_RewindEntry* entry) {
   
   // Add item to supply.
   if (AddItemToConvoy(item) == -1) {
-    // Couldn't add item to supply (supply full?)
-    // FIXME Add debugprinting!
-    ;
+    DBG_displayDebugTextBG("Could not add item to supply (full?)", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REDOITEMOBTAINEDSUPPLY_FULL);
   }
 }
 
@@ -437,8 +447,8 @@ void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry) {
       
       if (REW_removeItemFromSupply(item) == -1) {
         // Item could not be found in supply.
-        // FIXME, add debug printing, we're not supposed to get here!
-        ;
+        DBG_displayDebugTextBG("Could not find item in supply.", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_UNDOUNITSUPPLYEXCHANGE_ITEM);
       } else {
         doesSupplyNeedRefactoring = true;
       }
@@ -463,8 +473,8 @@ void REW_undoUnitSupplyExchange(struct REW_RewindEntry* entry) {
       
       if (AddItemToConvoy(item) == -1) {
         // No more room in supply for item.
-        // FIXME, add debug printing, we're not supposed to get here!
-        ;
+        DBG_displayDebugTextBG("Could not add item to supply (full?)", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_UNDOUNITSUPPLYEXCHANGE_FULL);
       }
     }
   }
@@ -520,8 +530,8 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
       
       if (REW_removeItemFromSupply(item) == -1) {
         // Item could not be found in supply.
-        // FIXME, add debug printing, we're not supposed to get here!
-        ;
+        DBG_displayDebugTextBG("Could not find item in supply.", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_REDOUNITSUPPLYEXCHANGE_ITEM);
       } else {
         doesSupplyNeedRefactoring = true;
       }
@@ -546,8 +556,8 @@ void REW_redoUnitSupplyExchange(struct REW_RewindEntry* entry) {
       
       if (AddItemToConvoy(item) == -1) {
         // No more room in supply for item.
-        // FIXME, add debug printing, we're not supposed to get here!
-        ;
+        DBG_displayDebugTextBG("Could not add item to supply (full?)", 2, 0, 0x3800, 19 * 0x20);
+        REW_logDebugInfo(REW_DBG_REDOUNITSUPPLYEXCHANGE_FULL);
       }
     }
   }
@@ -572,7 +582,8 @@ void REW_doTrade(struct REW_RewindEntry* entry, bool undo) {
       trade->positions.item5Pos > 5 ||
       trade->positions.item6Pos > 4 ||
       trade->positions.item8Pos > 2) {
-    // FIXME. This situation is odd. Add debugprinting!
+    DBG_displayDebugTextBG("tradeReorder values corrupted", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_TRADEREORDERCORRUPTED);
     return;
   }
   
@@ -580,7 +591,8 @@ void REW_doTrade(struct REW_RewindEntry* entry, bool undo) {
   unitID = gBmMapUnit[trade->yActor][trade->xActor];
   actor = GetUnit(unitID);
   if (!UNIT_IS_VALID(actor)) {
-    // FIXME. This situation is odd. Add debugprinting!
+    DBG_displayDebugTextBG("Could not find trade actor", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_DOTRADEREORDER_ACTOR);
     return;
   }
   
@@ -588,7 +600,8 @@ void REW_doTrade(struct REW_RewindEntry* entry, bool undo) {
   unitID = gBmMapUnit[trade->yTarget][trade->xTarget];
   target = GetUnit(unitID);
   if (!UNIT_IS_VALID(target)) {
-    // FIXME. This situation is odd. Add debugprinting!
+    DBG_displayDebugTextBG("Could not find trade target", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_DOTRADEREORDER_TARGET);
     return;
   }
   
@@ -838,7 +851,8 @@ void REW_conseqItemRemovedUnit(struct Unit* unit, int itemSlot) {
   // If unit has no items, nothing to remove.
   itemCount = GetUnitItemCount(unit);
   if (itemCount <= 0) {
-    // FIXME, add debug printing, we're not supposed to get here!
+    DBG_displayDebugTextBG("Unit has empty inventory", 2, 0, 0x3800, 19 * 0x20);
+    REW_logDebugInfo(REW_DBG_REMOVEITEMUNIT_EMPTY);
     return;
   }
   
@@ -1020,10 +1034,6 @@ void REW_conseqSupplyTrackInventoryChanges(struct Unit* unit, u16* snapshotPtr) 
 void REW_conseqTradeWriteSnapshot(struct Unit* actor, struct Unit* target, u16* snapshotPtr) {
   int i;
   
-  // Debug text printing test.
-  //DBG_displayDebugTextBG("Hello Magvel!", 2, 0, 0x3800, 19 * 0x20);
-  DBG_displayDebugTextOBJ("Hello Magvel!", 0x0, 0x48, 0x3000, 9);
-  
   // Take the snapshot.
   // Copy actor's inventory.
   for (i = 0; i < UNIT_ITEM_COUNT; i++)
@@ -1034,7 +1044,8 @@ void REW_conseqTradeWriteSnapshot(struct Unit* actor, struct Unit* target, u16* 
     snapshotPtr[i + UNIT_ITEM_COUNT] = target->items[i];
 }
 
-// TODO
+// Track how two units' inventories changed after they've traded with one another
+// by comparing their current inventories to a snapshot taken prior.
 void REW_conseqTradeTrackChanges(struct Unit* actor, struct Unit* target, u16* snapshotPtr) {
   struct REW_RewindEntry* entry;
   struct REW_Trade* trade;

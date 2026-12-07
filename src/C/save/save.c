@@ -38,6 +38,34 @@ void REW_clearRewindBuf() {
   WriteAndVerifySramFast(&val, REW_findRewindBuf(), 8);
 }
 
+// Find address of debugInfo in save data.
+void* REW_findDebugInfo() {
+  
+  //void* const source = GetSaveSourceAddress(SAVE_ID_SUSPEND);  // Doesn't work when no active suspend.
+  void* const source = (void*)(0xE000000 + gSaveBlockDecl[SAVE_ID_SUSPEND * 2]);
+  const struct SaveChunkDecl* chunk = MS_FindSuspendSaveChunk((u16)(u32)(&EMS_CHUNK_REWIND_DBG));
+  
+  return (void*)(source + chunk->offset);
+}
+
+// clear debugInfo in save data.
+void REW_clearDebugInfo() {
+  u16 val[1] = {0};
+  WriteAndVerifySramFast(&val, REW_findDebugInfo(), 2);
+}
+
+// Logs (saves) debug info. Not called by EMS.
+// We call it whenever we run into a caught exception.
+void REW_logDebugInfo(u16 debugInfo) {
+  
+  // Nothing to do if debug mode is not active.
+  if (!(REW_debugActive))
+    return;
+  
+  // Save the info.
+  WriteAndVerifySramFast(&debugInfo, REW_findDebugInfo(), 2);
+}
+
 // Save non-player phase changes.
 // Replaces proc call to AiPhaseInit at
 // 0x5A7F10, hence why we call AiPhaseInit.
@@ -52,31 +80,6 @@ void REW_cpPhaseChangeSave(ProcPtr proc) {
   // This function call was overwritten by inline
   // insertion of the REW_cpPhaseChangeSave call
   AiPhaseInit(proc);
-}
-
-// Load active unit's position before acting.
-// We need this so we can track where unit
-// was before undertaking action.
-void REW_loadActiveUnitMoveOrigin(void* src, u32 size) {
-  s8 moveOrigin[2];
-  
-  ReadSramFast(src, moveOrigin, size);
-  
-  gActiveUnitMoveOrigin.x = (s16)moveOrigin[0];
-  gActiveUnitMoveOrigin.y = (s16)moveOrigin[1];
-}
-
-// Save active unit's position before acting.
-// Vanilla doesn't do this as the data is
-// no longer needed when an action has been
-// confirmed and the game saves.
-void REW_saveActiveUnitMoveOrigin(void* dest, u32 size) {
-  s8 moveOrigin[2];
-  
-  moveOrigin[0] = (s8)gActiveUnitMoveOrigin.x;
-  moveOrigin[1] = (s8)gActiveUnitMoveOrigin.y;
-  
-  WriteAndVerifySramFast(moveOrigin, dest, size);
 }
 
 // Load sequence from save to REW_curSequence.
@@ -133,9 +136,6 @@ void REW_saveRewind(void* dest, u32 size) {
   if (gActionData.suspendPointType == SUSPEND_POINT_DURINGACTION ||
       gActionData.suspendPointType == SUSPEND_POINT_PHASECHANGE)
     return;
-  
-  // TODO if rewindSequence got too big, empty buffer.
-  // Maybe write an error string instead to help bugreports?
   
   // Load existing rewind data into buffer.
   REW_loadRewind(dest, size);

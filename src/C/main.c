@@ -2,9 +2,9 @@
 #include "main.h"
 #include "internal.c"
 #include "debug/debug.c"
+#include "save/save.c"
 #include "actions/actions.c"
 #include "conseqs/conseqs.c"
-#include "save/save.c"
 #include "menu.c"
 
 // Loop backwards over all entries of given sequence and undo effects.

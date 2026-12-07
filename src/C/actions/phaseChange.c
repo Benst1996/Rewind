@@ -4,6 +4,7 @@
 // Undo phase change action.
 void REW_undoPhaseChange(struct REW_RewindEntry* entry) {
   struct Unit* unit;
+  struct REW_UnitCoords* unitCoords;
   
   // Set phase to phase prior to phase change.
   gPlaySt.faction = (entry->flags & REW_PHASE_PRE_MASK) << 6;
@@ -13,17 +14,29 @@ void REW_undoPhaseChange(struct REW_RewindEntry* entry) {
     gPlaySt.chapterTurnNumber--;
   
   // Set relevant units to unavailable.
-  for (int i = 0; i < entry->size - REW_ENTRY_BASESIZE; i++) {
-    unit = GetUnit(entry->data[i]);
+  for (int i = 0; i < entry->size - REW_ENTRY_BASESIZE; i += REW_ENTRY_UNITCOORDS_SIZE) {
     
-    if (UNIT_IS_VALID(unit))
-      unit->state |= US_UNSELECTABLE;
+    // Find unit's x, y.
+    unitCoords = (struct REW_UnitCoords*)(&entry->data[i]);
+    
+    // Find unit.
+    unit = GetUnit(gBmMapUnit[unitCoords->y][unitCoords->x]);
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_UNDOPHASECHANGE_UNIT);
+      return;
+    }
+    
+    // Set unit as unavailable.
+    unit->state |= US_UNSELECTABLE;
   }
 }
+
 
 // Redo phase change action.
 void REW_redoPhaseChange(struct REW_RewindEntry* entry) {
   struct Unit* unit;
+  struct REW_UnitCoords* unitCoords;
   
   // Set phase to phase after phase change.
   gPlaySt.faction = (entry->flags & REW_PHASE_POST_MASK) << 4;
@@ -33,11 +46,21 @@ void REW_redoPhaseChange(struct REW_RewindEntry* entry) {
     gPlaySt.chapterTurnNumber++;
   
   // Set relevant units to available.
-  for (int i = 0; i < entry->size - REW_ENTRY_BASESIZE; i++) {
-    unit = GetUnit(entry->data[i]);
+  for (int i = 0; i < entry->size - REW_ENTRY_BASESIZE; i += REW_ENTRY_UNITCOORDS_SIZE) {
     
-    if (UNIT_IS_VALID(unit))
-      unit->state &= ~(US_UNSELECTABLE | US_HAS_MOVED);
+    // Find unit's x, y.
+    unitCoords = (struct REW_UnitCoords*)(&entry->data[i]);
+    
+    // Find unit.
+    unit = GetUnit(gBmMapUnit[unitCoords->y][unitCoords->x]);
+    if (!UNIT_IS_VALID(unit)) {
+      DBG_displayDebugTextBG("Could not find unit", 2, 0, 0x3800, 19 * 0x20);
+      REW_logDebugInfo(REW_DBG_REDOPHASECHANGE_UNIT);
+      return;
+    }
+    
+    // Set unit as available.
+    unit->state &= ~(US_UNSELECTABLE | US_HAS_MOVED);
   }
 }
 
@@ -71,6 +94,7 @@ void REW_actionPhaseChangeStart() {
   u8 nextPhase, turnIncr = 0, skip = false;
   int counter = 0, unitID, unitIDCurrFaction;
   struct Unit* unit;
+  struct REW_UnitCoords* unitCoords;
   struct REW_RewindEntry* entry;
   
   nextPhase = REW_nextPhase(gPlaySt.faction, &turnIncr, &skip);
@@ -96,10 +120,15 @@ void REW_actionPhaseChangeStart() {
       if (unit->state & US_UNSELECTABLE) {
         
         // Allocate additional space.
-        if (!(REW_mallocSize(entry, 1)))
+        if (!(REW_mallocSize(entry, REW_ENTRY_UNITCOORDS_SIZE)))
           return;
         
-        entry->data[counter] = unitIDCurrFaction;
+        // Store unit's x, y.
+        unitCoords = (struct REW_UnitCoords*)(&entry->data[counter * REW_ENTRY_UNITCOORDS_SIZE]);
+        unitCoords->x = unit->xPos;
+        unitCoords->y = unit->yPos;
+        
+        // Increment counter.
         counter++;
       }
     }
@@ -114,9 +143,11 @@ void REW_actionPhaseChangeStart() {
 // but adds exp gains to rewind data.
 void REW_actionPhaseChangeSuppports() {
   int i, j, jMax, k, exp;
-  bool rewindEntryAllocated = false;
+  bool rewindEntryAllocated;
   struct REW_RewindEntry* entry;
-  struct REW_UnitData* unitData;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitChangeData* unitChangeData;
+  struct Unit* unit, *other;
 
   if (gPlaySt.chapterTurnNumber == 1)
     return;
@@ -124,8 +155,13 @@ void REW_actionPhaseChangeSuppports() {
   if (gPlaySt.chapterStateBits & 0x80)   // PLAY_FLAG_EXTRA_MAP
     return;
 
+  // Iterate over units.
   for (i = 1; i < 0x40; i++) {
-    struct Unit* unit = GetUnit(i);
+    
+    // This unit has yet to have a rewindEntry allocated for them.
+    rewindEntryAllocated = false;
+    
+    unit = GetUnit(i);
 
     if (!UNIT_IS_VALID(unit))
       continue;
@@ -139,7 +175,7 @@ void REW_actionPhaseChangeSuppports() {
     k = 0;
     jMax = GetUnitSupporterCount(unit);
     for (j = 0; j < jMax; j++) {
-      struct Unit* other = GetUnitSupporterUnit(unit, j);
+      other = GetUnitSupporterUnit(unit, j);
 
       if (!other)
         continue;
@@ -177,12 +213,19 @@ void REW_actionPhaseChangeSuppports() {
           if (!(rewindEntryAllocated)) {
             
             // Allocate space for new rewindEntry.
-            entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITDATA_BASESIZE);
+            entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITCOORDS_SIZE);
             if (entry == NULL)
               return;
+            entry->diffType = REW_CONSEQ_UNITCHANGE;
+            entry->flags = 0;
             
             // Track support exp gains, if unit gets any.
-            unitData = (struct REW_UnitData*)entry->data;
+            unitCoords = (struct REW_UnitCoords*)entry->data;
+            unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
+            
+            // Add x, y.
+            unitCoords->x = unit->xPos;
+            unitCoords->y = unit->yPos;
             
             rewindEntryAllocated = true;
           }
@@ -191,21 +234,15 @@ void REW_actionPhaseChangeSuppports() {
           if (!(REW_mallocSize(entry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE)))
             return;
           
-          unitData->unitChangeData[k].offs = 0x32 + j;
-          unitData->unitChangeData[k].diff = exp;
+          unitChangeData[k].offs = 0x32 + j;
+          unitChangeData[k].diff = exp;
           k++;
         }
       }
     }
     
-    // If any support exp was gained, fill in additional rewindEntry info.
+    // If any support exp was gained, align rewindEntry.
     if (rewindEntryAllocated) {
-      
-      // Finish up rewindentry setup.
-      entry->diffType = REW_CONSEQ_UNITCHANGE;
-      entry->flags = i;
-      unitData->x = unit->xPos;
-      unitData->y = unit->yPos;
       
       // Align rewindEntry.
       REW_alignEntry();
@@ -238,7 +275,7 @@ void REW_actionPhaseChangeTrackStatus() {
     phaseChangeBuffer[unitID * REW_PHASECHANGEBUFFER_ENTRYSIZE + 0] = 0x13;
     phaseChangeBuffer[unitID * REW_PHASECHANGEBUFFER_ENTRYSIZE + 1] = unit[0x13];
     
-    // Track status, torch barrier.
+    // Track status, torch, barrier.
     phaseChangeBuffer[unitID * REW_PHASECHANGEBUFFER_ENTRYSIZE + 2] = 0x30;
     phaseChangeBuffer[unitID * REW_PHASECHANGEBUFFER_ENTRYSIZE + 3] = unit[0x30];
     phaseChangeBuffer[unitID * REW_PHASECHANGEBUFFER_ENTRYSIZE + 4] = 0x31;
@@ -265,7 +302,8 @@ void REW_actionPhaseChangeRecordStatus() {
   u8* unit;
   struct Unit* unit2;
   struct REW_RewindEntry* entry;
-  struct REW_UnitData* unitData;
+  struct REW_UnitCoords* unitCoords;
+  struct REW_UnitChangeData* unitChangeData;
   const int unitIDEnd = gPlaySt.faction + 0x40;
   u8* phaseChangeBuffer = (u8*)REW_rewindBuffer;    // Tracks all units' changes
   
@@ -288,12 +326,19 @@ void REW_actionPhaseChangeRecordStatus() {
         if (!(rewindEntryAllocated)) {
           
           // Allocate space for new rewindEntry.
-          entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITDATA_BASESIZE);
+          entry = REW_mallocNewRewindEntry(REW_ENTRY_UNITCOORDS_SIZE);
           if (entry == NULL)
             return;
+          entry->diffType = REW_CONSEQ_UNITCHANGE;
+          entry->flags = unitID & REW_UNITFACTIONMASK;
+          
+          // Add x, y.
+          unitCoords = (struct REW_UnitCoords*)entry->data;
+          unitCoords->x = unit2->xPos;
+          unitCoords->y = unit2->yPos;
           
           // Add changed unit data to new rewind entry.
-          unitData = (struct REW_UnitData*)entry->data;
+          unitChangeData = (struct REW_UnitChangeData*)((u32)unitCoords + REW_ENTRY_UNITCOORDS_SIZE);
           
           rewindEntryAllocated = true;
         }
@@ -302,20 +347,14 @@ void REW_actionPhaseChangeRecordStatus() {
         if (!(REW_mallocSize(entry, REW_ENTRY_UNITCHANGEDATA_ELEMENTSIZE)))
           return;
         
-        unitData->unitChangeData[j].offs = phaseChangeBuffer[offs];
-        unitData->unitChangeData[j].diff = diff;
+        unitChangeData[j].offs = phaseChangeBuffer[offs];
+        unitChangeData[j].diff = diff;
         j++;
       }
     }
     
-    // If any unit data changed, fill in additional rewindEntry info.
+    // If any unit data changed, align rewindEntry.
     if (rewindEntryAllocated) {
-      
-      // Finish up rewindentry setup.
-      entry->diffType = REW_CONSEQ_UNITCHANGE;
-      entry->flags = unitID;
-      unitData->x = unit2->xPos;
-      unitData->y = unit2->yPos;
       
       // Align rewindEntry.
       REW_alignEntry();
